@@ -747,6 +747,10 @@ function (_ep_check_platform_identity toolchain_id)
     _epg_rec(_want_tid "${_rec}" toolchain_id)
     _epg_rec(_want_cross "${_rec}" cross)
     _epg_rec(_want_lto "${_rec}" ep_lto)
+    # A sanitizer variant is built without LTO whatever the platform declares (builder-leg.sh).
+    if (EP_ASAN OR EP_TSAN)
+        set(_want_lto OFF)
+    endif ()
     _epg_rec(_want_variants "${_rec}" variants)
 
     # The graph does not keep the toolchain_file of a platform: read it from the JSON.
