@@ -142,6 +142,7 @@ set(_ff_configure_args
     --enable-libmp3lame
     --disable-doc
     --disable-avdevice
+    --disable-hwaccels
     --enable-openssl
     --enable-zlib
     --extra-cflags=-I${EXTERNAL_INSTALL_PREFIX}/include

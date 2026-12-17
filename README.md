@@ -142,11 +142,11 @@ the closure, and asking for one by name (`NODES`, `EXPLAIN`) fails.
 
 | Variable | Default |
 |---|---|
-| `EP_BUILD_GUI` | `OFF` |
+| `EP_BUILD_GUI` | `ON` |
 | `EP_BUILD_TESTS` | `OFF` |
 | `EP_BUILD_INTEGRATION_TESTS` | `OFF` |
 | `EP_BUILD_BENCHMARKS` | `OFF` |
-| `EP_ENABLE_LTO` | `OFF` |
+| `EP_ENABLE_LTO` | `ON` |
 | `EP_USE_CCACHE` | `OFF` |
 | `EP_ENABLE_TRACY` | `OFF` |
 | `EP_HARDEN_ASAN_DLLS` | `OFF` |

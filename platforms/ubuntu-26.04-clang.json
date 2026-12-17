@@ -4,7 +4,7 @@
   "toolchain_file": null,
   "toolchain_id": "clang-21.1.8",
   "cross": false,
-  "ep_lto": false,
+  "ep_lto": true,
   "build_type": "RelWithDebInfo",
   "variants": [
     "relwithdebinfo"

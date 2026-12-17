@@ -44,7 +44,8 @@ endif ()
 
 message(STATUS "[TagLib] Building from source (${TAGLIB_VERSION})")
 
-ep_thirdparty_cmake_args(_taglib_cmake_args -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF)
+ep_thirdparty_cmake_args(_taglib_cmake_args -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF
+                          -DBUILD_BINDINGS=OFF)
 
 # Install lock.
 ep_lock_command(_taglib_lock_cmd "${EXTERNAL_INSTALL_PREFIX}/.superbuild.lock" taglib_ep)

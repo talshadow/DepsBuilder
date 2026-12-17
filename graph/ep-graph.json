@@ -393,7 +393,7 @@
     "macos-26-arm64": {
       "build_type": "RelWithDebInfo",
       "cross": false,
-      "ep_lto": false,
+      "ep_lto": true,
       "sources": {
         "ASIO_SDK_SOURCE": "OFF",
         "BENCHMARK_SOURCE": "BUILD",
@@ -428,7 +428,7 @@
     "ubuntu-24.04-gcc": {
       "build_type": "RelWithDebInfo",
       "cross": false,
-      "ep_lto": false,
+      "ep_lto": true,
       "sources": {
         "ASIO_SDK_SOURCE": "OFF",
         "BENCHMARK_SOURCE": "BUILD",
@@ -463,7 +463,7 @@
     "ubuntu-26.04-clang": {
       "build_type": "RelWithDebInfo",
       "cross": false,
-      "ep_lto": false,
+      "ep_lto": true,
       "sources": {
         "ASIO_SDK_SOURCE": "OFF",
         "BENCHMARK_SOURCE": "BUILD",
@@ -498,7 +498,7 @@
     "ubuntu-26.04-gcc": {
       "build_type": "RelWithDebInfo",
       "cross": false,
-      "ep_lto": false,
+      "ep_lto": true,
       "sources": {
         "ASIO_SDK_SOURCE": "OFF",
         "BENCHMARK_SOURCE": "BUILD",
@@ -539,7 +539,7 @@
     "windows-2022-mingw": {
       "build_type": "RelWithDebInfo",
       "cross": false,
-      "ep_lto": false,
+      "ep_lto": true,
       "sources": {
         "ASIO_SDK_SOURCE": "BUILD",
         "BENCHMARK_SOURCE": "BUILD",

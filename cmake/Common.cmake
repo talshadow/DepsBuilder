@@ -73,7 +73,12 @@ foreach (
     EP_ENABLE_TRACY
     EP_HARDEN_ASAN_DLLS)
     if (NOT DEFINED ${_ep_input})
-        set(${_ep_input} OFF)
+        # The GUI stack and LTO are on unless the including project or a configuration turns them off.
+        if (_ep_input STREQUAL "EP_BUILD_GUI" OR _ep_input STREQUAL "EP_ENABLE_LTO")
+            set(${_ep_input} ON)
+        else ()
+            set(${_ep_input} OFF)
+        endif ()
     endif ()
 endforeach ()
 unset(_ep_input)

@@ -773,8 +773,9 @@ if (_qt_src STREQUAL "BUILD")
                     "-DCMAKE_TOOLCHAIN_FILE=${EXTERNAL_INSTALL_PREFIX}/lib/cmake/Qt6/qt.toolchain.cmake"
                 )
             endif ()
-            if (module_name STREQUAL "qtdeclarative")
-                # Workaround (do not touch qtshadertools/qtsvg/qttools — they already build fine
+            if (module_name STREQUAL "qtdeclarative" AND MSVC)
+                # Workaround (MSVC only; every other toolchain builds qtdeclarative with PCH, which is
+                # much faster; do not touch qtshadertools/qtsvg/qttools — they already build fine
                 # with PCH): MSVC+dumpbin `cmake -E __create_def` (the .def generator for
                 # WINDOWS_EXPORT_ALL_SYMBOLS, needed via CMAKE_NM above for Qt6QmlCompiler) cannot
                 # unambiguously resolve the identical mangled PCH marker _PchSym_... that occurs in
@@ -934,8 +935,21 @@ if (_qt_src STREQUAL "BUILD")
         endfunction ()
 
         _qt_addon_module_ep(qtshadertools)
-        _qt_addon_module_ep(qtdeclarative DEPENDS qtshadertools_ep EXTRA_ARGS
-                            -DQT_BUILD_TOOLS_BY_DEFAULT=ON)
+        # The application forces the Basic Quick Controls style, so the other styles (and
+        # Particles, which no QML imports) are not built.
+        _qt_addon_module_ep(
+            qtdeclarative
+            DEPENDS
+            qtshadertools_ep
+            EXTRA_ARGS
+            -DQT_BUILD_TOOLS_BY_DEFAULT=ON
+            -DFEATURE_quickcontrols2_fusion=OFF
+            -DFEATURE_quickcontrols2_imagine=OFF
+            -DFEATURE_quickcontrols2_material=OFF
+            -DFEATURE_quickcontrols2_universal=OFF
+            -DFEATURE_quickcontrols2_stylekit=OFF
+            -DFEATURE_quickcontrols2_ios=OFF
+            -DFEATURE_quick_particles=OFF)
         # PATCH_COMMAND mutates the SHARED EP_SOURCES_DIR/qttools-${QT_VERSION} (the same class of
         # race as for ffmpeg_ep/sqlite_ep/lame_ep above) — fixes an upstream bug in Qt 6.11.2:
         # src/linguist/shared/releasehelper.h uses std::vector without #include <vector>, fails only
@@ -964,16 +978,18 @@ if (_qt_src STREQUAL "BUILD")
             unset(_qttools_cxx_base)
             unset(_qttools_cxx_flags)
         endif ()
-        if (_qt_ep_sanitizer STREQUAL "address" AND _EP_ABI_FAMILY STREQUAL "MSVC")
-            # DesignerComponentsPrivate_autogen (clang-cl + ASan + PCH) fails with a literal "path
-            # too long" from clang-cl, although no real command path comes close to MAX_PATH
-            # (measured: 164-206 characters) — so the cause is not the path length but some internal
-            # ASan+PCH interaction in clang-cl for this particular target (root cause unknown). Qt
-            # Designer (Qt6::Designer/DesignerComponentsPrivate) is not used anywhere in the project
-            # (grep over all CMakeLists.txt — only LinguistTools from qttools), so on the ASan
-            # preset its build is disabled entirely instead of hunting for this bug.
-            list(APPEND _qttools_extra_args -DFEATURE_designer=OFF)
-        endif ()
+        # The project uses only the deployment tools of Qt Tools (windeployqt/macdeployqt); the GUI
+        # tools (Designer, Assistant, Linguist, pixeltool) and the font/keymap generators are not
+        # used anywhere, and Designer is the heaviest part of the module.
+        list(
+            APPEND
+            _qttools_extra_args
+            -DFEATURE_designer=OFF
+            -DFEATURE_assistant=OFF
+            -DFEATURE_linguist=OFF
+            -DFEATURE_pixeltool=OFF
+            -DFEATURE_distancefieldgenerator=OFF
+            -DFEATURE_kmap2qmap=OFF)
         _qt_addon_module_ep(
             qttools
             EXTRA_ARGS

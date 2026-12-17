@@ -294,7 +294,7 @@ else ()
     set(_ssl_configure_cmd
         <SOURCE_DIR>/config --prefix=${EXTERNAL_INSTALL_PREFIX}
         --libdir=${EXTERNAL_INSTALL_PREFIX}/lib --openssldir=${EXTERNAL_INSTALL_PREFIX}/ssl shared
-        no-tests)
+        no-apps no-tests)
     if (CMAKE_SYSROOT)
         list(APPEND _ssl_configure_cmd --sysroot=${CMAKE_SYSROOT})
     endif ()

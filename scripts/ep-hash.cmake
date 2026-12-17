@@ -263,7 +263,8 @@ if (MODE STREQUAL "leg")
         platforms
         "${PLATFORM}"
         ep_lto)
-    if (_lto)
+    # A sanitizer leg is built without LTO whatever the platform says (builder-leg.sh).
+    if (_lto AND NOT "${_sanitizer}" MATCHES "^(tsan|asan)$")
         set(_lto true)
     else ()
         set(_lto false)

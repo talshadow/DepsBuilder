@@ -4,7 +4,7 @@
   "toolchain_file": "toolchains/WindowsMinGWWinLibs.cmake",
   "toolchain_id": "gnu-16.2.0+mingw-winlibs",
   "cross": false,
-  "ep_lto": false,
+  "ep_lto": true,
   "build_type": "RelWithDebInfo",
   "variants": [
     "relwithdebinfo"

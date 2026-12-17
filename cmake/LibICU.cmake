@@ -135,8 +135,9 @@ set(_icu_native_configure_flags --enable-static --disable-shared --disable-sampl
 # ICU::data (SHARED IMPORTED) actually loads at runtime ships empty -- ucasemap_utf8ToTitle() then
 # fails with U_MISSING_RESOURCE_ERROR. Confirmed empirically: existing mingw-llvm install had a 33MB
 # libicudt.a (real data) next to a ~64KB icudt78.dll (no data).
-set(_icu_target_configure_flags --disable-static --enable-shared --disable-samples --disable-tests
-                                --with-data-packaging=library)
+set(_icu_target_configure_flags
+    --disable-static --enable-shared --disable-samples --disable-tests --disable-icuio
+    --with-data-packaging=library)
 
 # Install lock - only icu_ep (installs into the SHARED EXTERNAL_INSTALL_PREFIX); icu_native_ep is
 # NOT locked - it installs into the private CMAKE_BINARY_DIR/_icu_native_install and does not touch

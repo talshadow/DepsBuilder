@@ -4,7 +4,7 @@
   "toolchain_file": "toolchains/macOS.cmake",
   "toolchain_id": "appleclang-21.0.0.21000101+sdk26.5+mt14.0",
   "cross": false,
-  "ep_lto": false,
+  "ep_lto": true,
   "build_type": "RelWithDebInfo",
   "variants": [
     "relwithdebinfo"

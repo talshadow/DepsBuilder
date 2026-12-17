@@ -179,6 +179,10 @@ bgl_configure() {
     fi
     btype="$(bgl_leg_get '.build_type')"
     lto="$(bgl_leg_get 'if .ep_lto then "ON" else "OFF" end')"
+    # LTO is on by default; a sanitizer leg is built without it.
+    if [ "$san" != "none" ]; then
+        lto=OFF
+    fi
     tcfile="$(bgl_leg_get '.toolchain_file // empty')"
     local args=(-G Ninja "-DEP_PLATFORM=$(bgl_leg_get '.platform')" -DEP_VERIFY_SOURCES=ON
         "-DEXTERNAL_INSTALL_PREFIX=$prefix" "-DEP_SOURCES_DIR=$build/src"
@@ -350,14 +354,36 @@ bgl_build() {
     bl_out deferred "$deferred"
 }
 
+# bgl_progress <log> <id>: every 30 s prints the newest progress line of the EP build log (the
+# ninja "[n/N]" counter, else the last line). The EP build steps write only to their own log, so
+# without this the job log stays silent until the step ends.
+bgl_progress() {
+    local f="$1" id="$2" last="" cur
+    while sleep 30; do
+        [ -f "$f" ] || continue
+        cur="$(tail -c 30000 "$f" 2>/dev/null | grep -E '^\[[0-9]+/[0-9]+\]' | tail -n 1 || true)"
+        if [ -z "$cur" ]; then
+            cur="$(tail -c 2000 "$f" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -n 1 || true)"
+        fi
+        if [ -n "$cur" ] && [ "$cur" != "$last" ]; then
+            echo "progress ${id}_ep: ${cur:0:160}" >&2
+            last="$cur"
+        fi
+    done
+}
+
 # bgl_build_target <timeout-tool> <build-dir> <id> <recipe>
 bgl_build_target() {
-    local t="$1" build="$2" id="$3" recipe="$4" remain rc=0
+    local t="$1" build="$2" id="$3" recipe="$4" remain rc=0 ppid
     remain=$((BUILDER_JOB_START + 320 * 60 - $(date +%s)))
     if [ "$remain" -lt 1 ]; then
         die "job deadline reached in unit $recipe; re-run failed jobs continues from the draft"
     fi
+    bgl_progress "$build/${id}_ep-prefix/src/${id}_ep-stamp/${id}_ep-build-out.log" "$id" &
+    ppid=$!
     "$t" --kill-after=60 "$remain" cmake --build "$build" --target "${id}_ep" >&2 || rc=$?
+    kill "$ppid" 2>/dev/null || true
+    wait "$ppid" 2>/dev/null || true
     case "$rc" in
     0) ;;
     124 | 137) die "job deadline reached in unit $recipe; re-run failed jobs continues from the draft" ;;
