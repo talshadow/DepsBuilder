@@ -38,7 +38,8 @@ endif ()
 message(STATUS "[Benchmark] Building from source (${BENCHMARK_VERSION})")
 
 ep_thirdparty_cmake_args(_bench_cmake_args -DBENCHMARK_ENABLE_TESTING=OFF
-                         -DBENCHMARK_ENABLE_INSTALL=ON -DBUILD_SHARED_LIBS=ON)
+                         -DBENCHMARK_ENABLE_INSTALL=ON -DBENCHMARK_ENABLE_WERROR=OFF
+                         -DBUILD_SHARED_LIBS=ON)
 
 # Install lock.
 ep_lock_command(_bench_lock_cmd "${EXTERNAL_INSTALL_PREFIX}/.superbuild.lock" benchmark_ep)

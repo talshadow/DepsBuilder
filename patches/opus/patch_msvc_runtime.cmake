@@ -62,5 +62,21 @@ string(REPLACE "${_old_block}" "${_marker}" _content "${_content}")
 string(RANDOM LENGTH 12 _suffix)
 set(_tmp "${OPUS_CMAKELISTS}.${_suffix}.tmp")
 file(WRITE "${_tmp}" "${_content}")
-file(RENAME "${_tmp}" "${OPUS_CMAKELISTS}")
+file(
+    RENAME "${_tmp}" "${OPUS_CMAKELISTS}"
+    RESULT _rename_result)
+if (NOT "${_rename_result}" STREQUAL "0")
+    # Windows refuses to replace a file the other step has open for reading: accept the result only if
+    # that step has already written the patched text.
+    file(REMOVE "${_tmp}")
+    file(READ "${OPUS_CMAKELISTS}" _after)
+    string(FIND "${_after}" "${_marker_prefix}" _after_pos)
+    if (_after_pos EQUAL -1)
+        message(
+            FATAL_ERROR
+                "patch_msvc_runtime.cmake: cannot replace ${OPUS_CMAKELISTS}: ${_rename_result}")
+    endif ()
+    message(STATUS "patch_msvc_runtime: patched by a concurrent step — skipping")
+    return()
+endif ()
 message(STATUS "patch_msvc_runtime: removed opus's self-override of CMAKE_MSVC_RUNTIME_LIBRARY")
