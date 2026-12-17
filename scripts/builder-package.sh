@@ -80,6 +80,7 @@ bpkg_licenses() {
     fi
     if [ "$found" -eq 0 ]; then
         rmdir "$dest" 2>/dev/null || true
+        { [ -d "$src" ] && echo "bpkg: top of $src:" && ls -A "$src" | head -n 30 || echo "bpkg: $src is not a directory"; } >&2
         die "no licence files for node $node in $src; add deps-build/licenses/$node/ with the licence text"
     fi
 }
