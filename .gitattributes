@@ -1,0 +1,5 @@
+# Line endings: scripts, CMake files and patches must stay LF on every platform.
+*.sh text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.patch text eol=lf

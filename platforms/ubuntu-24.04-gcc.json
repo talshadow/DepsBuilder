@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "ubuntu-24.04-gcc",
+  "toolchain_file": null,
+  "toolchain_id": "unverified-ubuntu-24.04-gcc",
+  "cross": false,
+  "ep_lto": false,
+  "build_type": "RelWithDebInfo",
+  "variants": [
+    "relwithdebinfo"
+  ],
+  "sources": {
+    "ASIO_SDK_SOURCE": "OFF",
+    "BENCHMARK_SOURCE": "BUILD",
+    "BOOST_SOURCE": "BUILD",
+    "CHROMAPRINT_SOURCE": "BUILD",
+    "CLANG_BUILD_ANALYZER_SOURCE": "OFF",
+    "EBUR128_SOURCE": "BUILD",
+    "FFMPEG_SOURCE": "BUILD",
+    "FMT_SOURCE": "OFF",
+    "GTEST_SOURCE": "BUILD",
+    "ICU_SOURCE": "BUILD",
+    "LAME_SOURCE": "BUILD",
+    "MINIAUDIO_SOURCE": "BUILD",
+    "OGG_SOURCE": "BUILD",
+    "OPENSSL_SOURCE": "BUILD",
+    "OPUS_SOURCE": "BUILD",
+    "PROTOBUF_SOURCE": "BUILD",
+    "QT_SOURCE": "BUILD",
+    "R8BRAIN_SOURCE": "BUILD",
+    "SPDLOG_SOURCE": "BUILD",
+    "SQLITE_SOURCE": "BUILD",
+    "TAGLIB_SOURCE": "BUILD",
+    "TRACY_SOURCE": "OFF",
+    "VORBIS_SOURCE": "BUILD",
+    "ZLIB_SOURCE": "BUILD"
+  },
+  "_note": "toolchain_id is a placeholder: no green CI run exists to copy the compiler identification from yet; replace it with the CMAKE_CXX_COMPILER_ID and version taken from the log of the first green run."
+}

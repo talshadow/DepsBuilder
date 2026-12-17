@@ -1,0 +1,576 @@
+{
+  "common_files": ["cmake/Common.cmake", "cmake/EpDiscriminators.cmake", "cmake/EpIdentity.cmake", "cmake/ClangClAsanRuntime.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibcxxAsanContainerAnnotations.hpp"],
+  "nodes": {
+    "asio_sdk": {
+      "deps": [],
+      "files": ["cmake/LibAsioSdk.cmake", "patches/asiosdk/CMakeLists.txt"],
+      "pins": ["ASIO_SDK_SHA256", "ASIO_SDK_VERSION"],
+      "private": true,
+      "recipe": "cmake/LibAsioSdk.cmake",
+      "source_check": {"commit": [], "sha256": ["ASIO_SDK_SHA256"]},
+      "source_var": "ASIO_SDK_SOURCE",
+      "target": "asio_sdk_ep"
+    },
+    "benchmark": {
+      "deps": [],
+      "files": ["cmake/LibGoogleBenchmark.cmake"],
+      "pins": ["BENCHMARK_GIT_COMMIT", "BENCHMARK_GIT_TAG", "BENCHMARK_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibGoogleBenchmark.cmake",
+      "source_check": {"commit": ["BENCHMARK_GIT_COMMIT"], "sha256": []},
+      "source_var": "BENCHMARK_SOURCE",
+      "target": "benchmark_ep"
+    },
+    "boost": {
+      "deps": [],
+      "files": ["cmake/LibBoost.cmake", "patches/boost/patch_json_no_destroy_abi.cmake"],
+      "pins": ["BOOST_SHA256", "BOOST_SYSTEM_MIN_VERSION", "BOOST_URL", "BOOST_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibBoost.cmake",
+      "source_check": {"commit": [], "sha256": ["BOOST_SHA256"]},
+      "source_var": "BOOST_SOURCE",
+      "target": "boost_ep"
+    },
+    "chromaprint": {
+      "deps": [
+        {"to": "ffmpeg"}
+      ],
+      "files": ["cmake/LibChromaprint.cmake"],
+      "pins": ["CHROMAPRINT_GIT_COMMIT", "CHROMAPRINT_GIT_TAG", "CHROMAPRINT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibChromaprint.cmake",
+      "source_check": {"commit": ["CHROMAPRINT_GIT_COMMIT"], "sha256": []},
+      "source_var": "CHROMAPRINT_SOURCE",
+      "target": "chromaprint_ep"
+    },
+    "clang_build_analyzer": {
+      "deps": [],
+      "files": ["cmake/ToolClangBuildAnalyzer.cmake"],
+      "pins": ["CLANG_BUILD_ANALYZER_SHA256", "CLANG_BUILD_ANALYZER_URL", "CLANG_BUILD_ANALYZER_VERSION"],
+      "private": false,
+      "recipe": "cmake/ToolClangBuildAnalyzer.cmake",
+      "source_check": {"commit": [], "sha256": ["CLANG_BUILD_ANALYZER_SHA256"]},
+      "source_var": "CLANG_BUILD_ANALYZER_SOURCE",
+      "target": "clang_build_analyzer_ep"
+    },
+    "ebur128": {
+      "deps": [],
+      "files": ["cmake/LibEbur128.cmake", "patches/ebur128/patch_init_once.cmake"],
+      "pins": ["EBUR128_GIT_COMMIT", "EBUR128_GIT_TAG", "EBUR128_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibEbur128.cmake",
+      "source_check": {"commit": ["EBUR128_GIT_COMMIT"], "sha256": []},
+      "source_var": "EBUR128_SOURCE",
+      "target": "ebur128_ep"
+    },
+    "ffmpeg": {
+      "deps": [
+        {"to": "lame"},
+        {"flag": "FFMPEG_WITH_LIBVORBIS", "to": "ogg", "when": {"all_built": ["ogg", "vorbis"]}},
+        {"to": "openssl"},
+        {"to": "opus"},
+        {"flag": "FFMPEG_WITH_LIBVORBIS", "to": "vorbis", "when": {"all_built": ["ogg", "vorbis"]}},
+        {"to": "zlib"}
+      ],
+      "files": ["cmake/LibFFmpeg.cmake", "patches/ffmpeg/patch_libopus_no_pkgconfig.cmake", "patches/ffmpeg/patch_libvorbis_no_pkgconfig.cmake", "patches/ffmpeg/patch_msvc_config_h_have_unistd.cmake", "patches/ffmpeg/patch_msvc_depmak_escaping.cmake", "patches/ffmpeg/patch_msvc_response_files_detect.cmake", "patches/ffmpeg/patch_remove_version_file_libcxx_clash.cmake", "patches/ffmpeg/patch_windows_response_files.cmake", "patches/ffmpeg/patch_zlib_lib_name.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["FFMPEG_BUILD_ID", "FFMPEG_SHA256", "FFMPEG_URL", "FFMPEG_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibFFmpeg.cmake",
+      "source_check": {"commit": [], "sha256": ["FFMPEG_SHA256"]},
+      "source_var": "FFMPEG_SOURCE",
+      "target": "ffmpeg_ep"
+    },
+    "fmt": {
+      "deps": [],
+      "files": ["cmake/LibFmt.cmake"],
+      "pins": ["FMT_GIT_COMMIT", "FMT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibFmt.cmake",
+      "source_check": {"commit": ["FMT_GIT_COMMIT"], "sha256": []},
+      "source_var": "FMT_SOURCE",
+      "target": "fmt_ep"
+    },
+    "gtest": {
+      "deps": [],
+      "files": ["cmake/LibGTest.cmake"],
+      "pins": ["GTEST_GIT_COMMIT", "GTEST_GIT_TAG", "GTEST_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibGTest.cmake",
+      "source_check": {"commit": ["GTEST_GIT_COMMIT"], "sha256": []},
+      "source_var": "GTEST_SOURCE",
+      "target": "gtest_ep"
+    },
+    "icu": {
+      "deps": [
+        {"to": "icu_native"}
+      ],
+      "files": ["cmake/CopyApiSetForwarders.cmake", "cmake/CopyIcuBuiltRuntime.cmake", "cmake/LibICU.cmake", "cmake/RunAllowFailure.cmake", "patches/icu/install_msvc_prebuilt.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["ICU_SHA256", "ICU_URL", "ICU_VERSION", "ICU_WIN64_MSVC_SHA256", "ICU_WIN64_MSVC_URL"],
+      "private": false,
+      "recipe": "cmake/LibICU.cmake",
+      "source_check": {"commit": [], "sha256": ["ICU_SHA256", "ICU_WIN64_MSVC_SHA256"]},
+      "source_var": "ICU_SOURCE",
+      "target": "icu_ep"
+    },
+    "icu_native": {
+      "deps": [],
+      "files": ["cmake/CopyApiSetForwarders.cmake", "cmake/CopyIcuBuiltRuntime.cmake", "cmake/LibICU.cmake", "cmake/RunAllowFailure.cmake", "patches/icu/install_msvc_prebuilt.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "only_when": {"cross": true},
+      "pins": ["ICU_SHA256", "ICU_URL", "ICU_VERSION", "ICU_WIN64_MSVC_SHA256", "ICU_WIN64_MSVC_URL"],
+      "private": false,
+      "recipe": "cmake/LibICU.cmake",
+      "source_check": {"commit": [], "sha256": ["ICU_SHA256", "ICU_WIN64_MSVC_SHA256"]},
+      "source_var": "ICU_SOURCE",
+      "target": "icu_native_ep"
+    },
+    "lame": {
+      "deps": [],
+      "files": ["cmake/LibLame.cmake", "patches/lame/install_msvc.cmake", "patches/lame/patch_sym.cmake"],
+      "pins": ["LAME_SHA256", "LAME_URL", "LAME_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibLame.cmake",
+      "source_check": {"commit": [], "sha256": ["LAME_SHA256"]},
+      "source_var": "LAME_SOURCE",
+      "target": "lame_ep"
+    },
+    "miniaudio": {
+      "deps": [],
+      "files": ["cmake/LibMiniaudio.cmake"],
+      "pins": ["MINIAUDIO_GIT_COMMIT", "MINIAUDIO_GIT_TAG", "MINIAUDIO_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibMiniaudio.cmake",
+      "source_check": {"commit": ["MINIAUDIO_GIT_COMMIT"], "sha256": []},
+      "source_var": "MINIAUDIO_SOURCE",
+      "target": "miniaudio_ep"
+    },
+    "ogg": {
+      "deps": [],
+      "files": ["cmake/LibOgg.cmake"],
+      "pins": ["OGG_GIT_COMMIT", "OGG_GIT_TAG", "OGG_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibOgg.cmake",
+      "source_check": {"commit": ["OGG_GIT_COMMIT"], "sha256": []},
+      "source_var": "OGG_SOURCE",
+      "target": "ogg_ep"
+    },
+    "openssl": {
+      "deps": [],
+      "files": ["cmake/LibOpenSSL.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["OPENSSL_SHA256", "OPENSSL_URL", "OPENSSL_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibOpenSSL.cmake",
+      "source_check": {"commit": [], "sha256": ["OPENSSL_SHA256"]},
+      "source_var": "OPENSSL_SOURCE",
+      "target": "openssl_ep"
+    },
+    "opus": {
+      "deps": [],
+      "files": ["cmake/LibOpus.cmake", "patches/opus/patch_msvc_runtime.cmake"],
+      "pins": ["OPUS_GIT_COMMIT", "OPUS_GIT_TAG", "OPUS_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibOpus.cmake",
+      "source_check": {"commit": ["OPUS_GIT_COMMIT"], "sha256": []},
+      "source_var": "OPUS_SOURCE",
+      "target": "opus_ep"
+    },
+    "protobuf": {
+      "deps": [],
+      "files": ["cmake/LibProtobuf.cmake", "patches/protobuf/patch_abseil_mingw_cctz.cmake", "patches/protobuf/patch_msvc_runtime.cmake"],
+      "pins": ["PROTOBUF_GIT_COMMIT", "PROTOBUF_GIT_TAG", "PROTOBUF_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibProtobuf.cmake",
+      "source_check": {"commit": ["PROTOBUF_GIT_COMMIT"], "sha256": []},
+      "source_var": "PROTOBUF_SOURCE",
+      "target": "protobuf_ep"
+    },
+    "qtbase": {
+      "deps": [
+        {"to": "icu"},
+        {"to": "openssl"},
+        {"to": "qtbase_host"},
+        {"to": "qtdeclarative_host"},
+        {"to": "qtshadertools_host"},
+        {"to": "qtsvg_host"},
+        {"to": "qttools_host"},
+        {"to": "zlib"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTBASE_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTBASE_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtbase_ep"
+    },
+    "qtbase_host": {
+      "deps": [],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "only_when": {"cross": true},
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTBASE_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTBASE_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtbase_host_ep"
+    },
+    "qtdeclarative": {
+      "deps": [
+        {"to": "qtbase"},
+        {"to": "qtshadertools"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTDECLARATIVE_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTDECLARATIVE_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtdeclarative_ep"
+    },
+    "qtdeclarative_host": {
+      "deps": [
+        {"to": "qtshadertools_host"},
+        {"to": "qtsvg_host"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "only_when": {"cross": true},
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTDECLARATIVE_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTDECLARATIVE_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtdeclarative_host_ep"
+    },
+    "qtshadertools": {
+      "deps": [
+        {"to": "qtbase"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTSHADERTOOLS_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTSHADERTOOLS_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtshadertools_ep"
+    },
+    "qtshadertools_host": {
+      "deps": [
+        {"to": "qtbase_host"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "only_when": {"cross": true},
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTSHADERTOOLS_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTSHADERTOOLS_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtshadertools_host_ep"
+    },
+    "qtsvg": {
+      "deps": [
+        {"to": "qtbase"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTSVG_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTSVG_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtsvg_ep"
+    },
+    "qtsvg_host": {
+      "deps": [
+        {"to": "qtshadertools_host"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "only_when": {"cross": true},
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTSVG_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTSVG_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qtsvg_host_ep"
+    },
+    "qttools": {
+      "deps": [
+        {"to": "qtbase"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTTOOLS_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTTOOLS_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qttools_ep"
+    },
+    "qttools_host": {
+      "deps": [
+        {"to": "qtdeclarative_host"}
+      ],
+      "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
+      "only_when": {"cross": true},
+      "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTTOOLS_SHA256", "QT_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibQt.cmake",
+      "source_check": {"commit": [], "sha256": ["QT_QTTOOLS_SHA256"]},
+      "source_var": "QT_SOURCE",
+      "target": "qttools_host_ep"
+    },
+    "r8brain": {
+      "deps": [],
+      "files": ["cmake/LibR8brain.cmake", "patches/r8brain/CMakeLists.txt"],
+      "pins": ["R8BRAIN_GIT_COMMIT", "R8BRAIN_GIT_TAG"],
+      "private": false,
+      "recipe": "cmake/LibR8brain.cmake",
+      "source_check": {"commit": ["R8BRAIN_GIT_COMMIT"], "sha256": []},
+      "source_var": "R8BRAIN_SOURCE",
+      "target": "r8brain_ep"
+    },
+    "spdlog": {
+      "deps": [],
+      "files": ["cmake/LibSpdlog.cmake"],
+      "pins": ["SPDLOG_GIT_COMMIT", "SPDLOG_GIT_TAG", "SPDLOG_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibSpdlog.cmake",
+      "source_check": {"commit": ["SPDLOG_GIT_COMMIT"], "sha256": []},
+      "source_var": "SPDLOG_SOURCE",
+      "target": "spdlog_ep"
+    },
+    "sqlite": {
+      "deps": [],
+      "files": ["cmake/LibSQLite.cmake", "patches/sqlite/CMakeLists.txt"],
+      "pins": ["SQLITE_SHA256", "SQLITE_URL", "SQLITE_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibSQLite.cmake",
+      "source_check": {"commit": [], "sha256": ["SQLITE_SHA256"]},
+      "source_var": "SQLITE_SOURCE",
+      "target": "sqlite_ep"
+    },
+    "taglib": {
+      "deps": [],
+      "files": ["cmake/LibTagLib.cmake"],
+      "pins": ["TAGLIB_GIT_COMMIT", "TAGLIB_GIT_TAG", "TAGLIB_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibTagLib.cmake",
+      "source_check": {"commit": ["TAGLIB_GIT_COMMIT"], "sha256": []},
+      "source_var": "TAGLIB_SOURCE",
+      "target": "taglib_ep"
+    },
+    "tracy": {
+      "deps": [],
+      "files": ["cmake/LibTracy.cmake", "cmake/tracy/TracyProjectInclude.cmake"],
+      "pins": ["TRACY_GIT_COMMIT", "TRACY_GIT_TAG", "TRACY_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibTracy.cmake",
+      "source_check": {"commit": ["TRACY_GIT_COMMIT"], "sha256": []},
+      "source_var": "TRACY_SOURCE",
+      "target": "tracy_ep"
+    },
+    "vorbis": {
+      "deps": [
+        {"to": "ogg"}
+      ],
+      "files": ["cmake/LibVorbis.cmake", "patches/vorbis/patch_def.cmake"],
+      "pins": ["VORBIS_GIT_COMMIT", "VORBIS_GIT_TAG", "VORBIS_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibVorbis.cmake",
+      "source_check": {"commit": ["VORBIS_GIT_COMMIT"], "sha256": []},
+      "source_var": "VORBIS_SOURCE",
+      "target": "vorbis_ep"
+    },
+    "zlib": {
+      "deps": [],
+      "files": ["cmake/LibZlib.cmake"],
+      "pins": ["ZLIB_GIT_COMMIT", "ZLIB_GIT_TAG", "ZLIB_VERSION"],
+      "private": false,
+      "recipe": "cmake/LibZlib.cmake",
+      "source_check": {"commit": ["ZLIB_GIT_COMMIT"], "sha256": []},
+      "source_var": "ZLIB_SOURCE",
+      "target": "zlib_ep"
+    }
+  },
+  "pins_file": "cmake/Versions.cmake",
+  "platforms": {
+    "macos-26-arm64": {
+      "build_type": "RelWithDebInfo",
+      "cross": false,
+      "ep_lto": false,
+      "sources": {
+        "ASIO_SDK_SOURCE": "OFF",
+        "BENCHMARK_SOURCE": "BUILD",
+        "BOOST_SOURCE": "BUILD",
+        "CHROMAPRINT_SOURCE": "BUILD",
+        "CLANG_BUILD_ANALYZER_SOURCE": "OFF",
+        "EBUR128_SOURCE": "BUILD",
+        "FFMPEG_SOURCE": "BUILD",
+        "FMT_SOURCE": "OFF",
+        "GTEST_SOURCE": "BUILD",
+        "ICU_SOURCE": "BUILD",
+        "LAME_SOURCE": "BUILD",
+        "MINIAUDIO_SOURCE": "BUILD",
+        "OGG_SOURCE": "BUILD",
+        "OPENSSL_SOURCE": "BUILD",
+        "OPUS_SOURCE": "BUILD",
+        "PROTOBUF_SOURCE": "BUILD",
+        "QT_SOURCE": "BUILD",
+        "R8BRAIN_SOURCE": "BUILD",
+        "SPDLOG_SOURCE": "BUILD",
+        "SQLITE_SOURCE": "BUILD",
+        "TAGLIB_SOURCE": "BUILD",
+        "TRACY_SOURCE": "OFF",
+        "VORBIS_SOURCE": "BUILD",
+        "ZLIB_SOURCE": "BUILD"
+      },
+      "toolchain_file": "toolchains/macOS.cmake",
+      "toolchain_files": ["toolchains/macOS.cmake"],
+      "toolchain_id": "unverified-macos-26-arm64",
+      "variants": ["relwithdebinfo"]
+    },
+    "ubuntu-24.04-gcc": {
+      "build_type": "RelWithDebInfo",
+      "cross": false,
+      "ep_lto": false,
+      "sources": {
+        "ASIO_SDK_SOURCE": "OFF",
+        "BENCHMARK_SOURCE": "BUILD",
+        "BOOST_SOURCE": "BUILD",
+        "CHROMAPRINT_SOURCE": "BUILD",
+        "CLANG_BUILD_ANALYZER_SOURCE": "OFF",
+        "EBUR128_SOURCE": "BUILD",
+        "FFMPEG_SOURCE": "BUILD",
+        "FMT_SOURCE": "OFF",
+        "GTEST_SOURCE": "BUILD",
+        "ICU_SOURCE": "BUILD",
+        "LAME_SOURCE": "BUILD",
+        "MINIAUDIO_SOURCE": "BUILD",
+        "OGG_SOURCE": "BUILD",
+        "OPENSSL_SOURCE": "BUILD",
+        "OPUS_SOURCE": "BUILD",
+        "PROTOBUF_SOURCE": "BUILD",
+        "QT_SOURCE": "BUILD",
+        "R8BRAIN_SOURCE": "BUILD",
+        "SPDLOG_SOURCE": "BUILD",
+        "SQLITE_SOURCE": "BUILD",
+        "TAGLIB_SOURCE": "BUILD",
+        "TRACY_SOURCE": "OFF",
+        "VORBIS_SOURCE": "BUILD",
+        "ZLIB_SOURCE": "BUILD"
+      },
+      "toolchain_file": null,
+      "toolchain_files": [],
+      "toolchain_id": "unverified-ubuntu-24.04-gcc",
+      "variants": ["relwithdebinfo"]
+    },
+    "ubuntu-26.04-clang": {
+      "build_type": "RelWithDebInfo",
+      "cross": false,
+      "ep_lto": false,
+      "sources": {
+        "ASIO_SDK_SOURCE": "OFF",
+        "BENCHMARK_SOURCE": "BUILD",
+        "BOOST_SOURCE": "BUILD",
+        "CHROMAPRINT_SOURCE": "BUILD",
+        "CLANG_BUILD_ANALYZER_SOURCE": "OFF",
+        "EBUR128_SOURCE": "BUILD",
+        "FFMPEG_SOURCE": "BUILD",
+        "FMT_SOURCE": "OFF",
+        "GTEST_SOURCE": "BUILD",
+        "ICU_SOURCE": "BUILD",
+        "LAME_SOURCE": "BUILD",
+        "MINIAUDIO_SOURCE": "BUILD",
+        "OGG_SOURCE": "BUILD",
+        "OPENSSL_SOURCE": "BUILD",
+        "OPUS_SOURCE": "BUILD",
+        "PROTOBUF_SOURCE": "BUILD",
+        "QT_SOURCE": "OFF",
+        "R8BRAIN_SOURCE": "BUILD",
+        "SPDLOG_SOURCE": "BUILD",
+        "SQLITE_SOURCE": "BUILD",
+        "TAGLIB_SOURCE": "BUILD",
+        "TRACY_SOURCE": "OFF",
+        "VORBIS_SOURCE": "BUILD",
+        "ZLIB_SOURCE": "BUILD"
+      },
+      "toolchain_file": null,
+      "toolchain_files": [],
+      "toolchain_id": "unverified-ubuntu-26.04-clang",
+      "variants": ["relwithdebinfo"]
+    },
+    "ubuntu-26.04-gcc": {
+      "build_type": "RelWithDebInfo",
+      "cross": false,
+      "ep_lto": false,
+      "sources": {
+        "ASIO_SDK_SOURCE": "OFF",
+        "BENCHMARK_SOURCE": "BUILD",
+        "BOOST_SOURCE": "BUILD",
+        "CHROMAPRINT_SOURCE": "BUILD",
+        "CLANG_BUILD_ANALYZER_SOURCE": "OFF",
+        "EBUR128_SOURCE": "BUILD",
+        "FFMPEG_SOURCE": "BUILD",
+        "FMT_SOURCE": "OFF",
+        "GTEST_SOURCE": "BUILD",
+        "ICU_SOURCE": "SYSTEM",
+        "LAME_SOURCE": "BUILD",
+        "MINIAUDIO_SOURCE": "BUILD",
+        "OGG_SOURCE": "BUILD",
+        "OPENSSL_SOURCE": "BUILD",
+        "OPUS_SOURCE": "BUILD",
+        "PROTOBUF_SOURCE": "BUILD",
+        "QT_SOURCE": "SYSTEM",
+        "R8BRAIN_SOURCE": "BUILD",
+        "SPDLOG_SOURCE": "BUILD",
+        "SQLITE_SOURCE": "BUILD",
+        "TAGLIB_SOURCE": "BUILD",
+        "TRACY_SOURCE": "OFF",
+        "VORBIS_SOURCE": "BUILD",
+        "ZLIB_SOURCE": "BUILD"
+      },
+      "toolchain_file": null,
+      "toolchain_files": [],
+      "toolchain_id": "unverified-ubuntu-26.04-gcc",
+      "variant_sources": {
+        "relwithdebinfo-tsan": {
+          "ICU_SOURCE": "BUILD",
+          "QT_SOURCE": "BUILD"
+        }
+      },
+      "variants": ["relwithdebinfo", "relwithdebinfo-asan", "relwithdebinfo-tsan"]
+    },
+    "windows-2022-mingw": {
+      "build_type": "RelWithDebInfo",
+      "cross": false,
+      "ep_lto": false,
+      "sources": {
+        "ASIO_SDK_SOURCE": "BUILD",
+        "BENCHMARK_SOURCE": "BUILD",
+        "BOOST_SOURCE": "BUILD",
+        "CHROMAPRINT_SOURCE": "BUILD",
+        "CLANG_BUILD_ANALYZER_SOURCE": "OFF",
+        "EBUR128_SOURCE": "BUILD",
+        "FFMPEG_SOURCE": "BUILD",
+        "FMT_SOURCE": "OFF",
+        "GTEST_SOURCE": "BUILD",
+        "ICU_SOURCE": "BUILD",
+        "LAME_SOURCE": "BUILD",
+        "MINIAUDIO_SOURCE": "BUILD",
+        "OGG_SOURCE": "BUILD",
+        "OPENSSL_SOURCE": "BUILD",
+        "OPUS_SOURCE": "BUILD",
+        "PROTOBUF_SOURCE": "BUILD",
+        "QT_SOURCE": "BUILD",
+        "R8BRAIN_SOURCE": "BUILD",
+        "SPDLOG_SOURCE": "BUILD",
+        "SQLITE_SOURCE": "BUILD",
+        "TAGLIB_SOURCE": "BUILD",
+        "TRACY_SOURCE": "OFF",
+        "VORBIS_SOURCE": "BUILD",
+        "ZLIB_SOURCE": "BUILD"
+      },
+      "toolchain_file": "toolchains/WindowsMinGWWinLibs.cmake",
+      "toolchain_files": ["toolchains/GccDistribution.cmake", "toolchains/GccLibstdcxxAtomicWord.cmake", "toolchains/GccThreadModel.cmake", "toolchains/WindowsMinGWWinLibs.cmake", "toolchains/common.cmake"],
+      "toolchain_id": "unverified-windows-2022-mingw",
+      "variants": ["relwithdebinfo"]
+    }
+  },
+  "schema": 1
+}

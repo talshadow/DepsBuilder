@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "recipe_dirs": ["cmake"],
+  "nodes": {
+    "asio_sdk": {"private": true},
+    "icu_native": {"only_when": {"cross": true}},
+    "qtbase_host": {"only_when": {"cross": true}},
+    "qtdeclarative_host": {"only_when": {"cross": true}},
+    "qtshadertools_host": {"only_when": {"cross": true}},
+    "qtsvg_host": {"only_when": {"cross": true}},
+    "qttools_host": {"only_when": {"cross": true}}
+  },
+  "edges": {
+    "ffmpeg": {
+      "ogg": {"when": {"all_built": ["ogg", "vorbis"]}, "flag": "FFMPEG_WITH_LIBVORBIS"},
+      "vorbis": {"when": {"all_built": ["ogg", "vorbis"]}, "flag": "FFMPEG_WITH_LIBVORBIS"}
+    }
+  }
+}

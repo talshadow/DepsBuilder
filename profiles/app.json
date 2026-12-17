@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "profile": "app",
+  "roots": ["asio_sdk", "benchmark", "boost", "chromaprint", "ebur128", "ffmpeg", "fmt", "gtest", "icu", "miniaudio", "protobuf", "qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "qttools", "r8brain", "spdlog", "sqlite", "taglib"],
+  "platforms": ["windows-2022-mingw", "ubuntu-24.04-gcc", "ubuntu-26.04-gcc", "ubuntu-26.04-clang", "macos-26-arm64"]
+}
