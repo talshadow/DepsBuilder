@@ -80,7 +80,14 @@ bpkg_licenses() {
     fi
     if [ "$found" -eq 0 ]; then
         rmdir "$dest" 2>/dev/null || true
-        { [ -d "$src" ] && echo "bpkg: top of $src:" && ls -A "$src" | head -n 30 || echo "bpkg: $src is not a directory"; } >&2
+        if [ -d "$src" ]; then
+            log "bpkg: top of $src:"
+            # A listing cut by head must not fail the pipeline (SIGPIPE under pipefail) or print the
+            # "not a directory" branch for a directory with more than 30 entries.
+            { ls -A "$src" | head -n 30 >&2; } || true
+        else
+            log "bpkg: $src is not a directory"
+        fi
         die "no licence files for node $node in $src; add deps-build/licenses/$node/ with the licence text"
     fi
 }
@@ -104,9 +111,8 @@ bpkg_archive() {
 # bpkg_extract_symbols <node> <prefix> <work> <owned.txt>: moves the debug information of the owned
 # files into <work>/sym/<node>.
 bpkg_extract_symbols() {
-    local node="$1" prefix="$2" work="$3" owned="$4" sym kinds rel kind darwin=0 f
+    local node="$1" prefix="$2" work="$3" owned="$4" sym rel kind darwin=0 f
     sym="$work/sym/$node"
-    kinds="$work/kinds.$node.txt"
     if [ "$(uname -s)" = "Darwin" ]; then
         darwin=1
     fi
@@ -119,9 +125,10 @@ bpkg_extract_symbols() {
     if [ ! -s "$work/regular.$node.txt" ]; then
         return 0
     fi
-    file -b -f "$work/regular.$node.txt" >"$kinds"
-    paste -d '\t' "$work/regular.$node.txt" "$kinds" >"$work/classified.$node.txt"
-    while IFS="$bpkg_tab" read -r f kind; do
+    # One file call per file: a batch run (-f) can print a different number of lines than it has
+    # names, and a shifted pairing sent a header to dsymutil.
+    while IFS= read -r f; do
+        kind="$(file -b "$f")"
         rel="${f#"$prefix"/}"
         case "$kind" in
         *"ar archive"*)
@@ -145,8 +152,8 @@ bpkg_extract_symbols() {
             objcopy --strip-debug "--add-gnu-debuglink=$sym/$rel.debug" "$f"
             ;;
         esac
-    done <"$work/classified.$node.txt"
-    rm -f "$kinds" "$work/regular.$node.txt" "$work/classified.$node.txt"
+    done <"$work/regular.$node.txt"
+    rm -f "$work/regular.$node.txt"
 }
 
 # bpkg_part_size_check <file>

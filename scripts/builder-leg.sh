@@ -236,6 +236,9 @@ bgl_split_units() {
     mkdir -p "$dir"
     : >"$dir/seen.txt"
     while IFS="$g_tab" read -r id src; do
+        # ep-targets.tsv is written by CMake with CRLF on Windows: drop the CR that ends the last
+        # column, or the source directory carries it into the middle of the unit lines.
+        src="${src%$'\r'}"
         row="$(awk -F'\t' -v n="$id" '$1 == n {print $2 "\t" $3}' "$nodes")"
         [ -n "$row" ] || die "declared node $id is not in the plan of leg $g_leg; the graph and the plan differ: re-run the plan"
         recipe="${row%%"$g_tab"*}"
@@ -358,7 +361,18 @@ bgl_build_target() {
     case "$rc" in
     0) ;;
     124 | 137) die "job deadline reached in unit $recipe; re-run failed jobs continues from the draft" ;;
-    *) die "build of ${id}_ep failed (rc=$rc) in unit $recipe; see the message above" ;;
+    *)
+        # The EP build commands write to their own logs; the failing command is only named above.
+        local lf
+        for lf in "$build/${id}_ep-prefix/src/${id}_ep-stamp/"*"-build-"*.log \
+            "$build/${id}_ep-prefix/src/${id}_ep-stamp/"*"-build-"*.err; do
+            if [ -f "$lf" ]; then
+                echo "---- tail of $lf" >&2
+                tail -n 80 "$lf" >&2 || true
+            fi
+        done
+        die "build of ${id}_ep failed (rc=$rc) in unit $recipe; see the message above"
+        ;;
     esac
 }
 
