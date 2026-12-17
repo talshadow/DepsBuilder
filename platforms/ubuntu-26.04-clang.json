@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ubuntu-26.04-clang",
   "toolchain_file": null,
-  "toolchain_id": "unverified-ubuntu-26.04-clang",
+  "toolchain_id": "clang-21.1.8",
   "cross": false,
   "ep_lto": false,
   "build_type": "RelWithDebInfo",
@@ -35,5 +35,5 @@
     "VORBIS_SOURCE": "BUILD",
     "ZLIB_SOURCE": "BUILD"
   },
-  "_note": "toolchain_id is a placeholder: no green CI run exists to copy the compiler identification from yet; replace it with the CMAKE_CXX_COMPILER_ID and version taken from the log of the first green run."
+  "_note": "toolchain_id was copied from the strict-configure message of run 50030040641 on 2026-12-17."
 }

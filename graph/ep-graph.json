@@ -422,7 +422,7 @@
       },
       "toolchain_file": "toolchains/macOS.cmake",
       "toolchain_files": ["toolchains/macOS.cmake"],
-      "toolchain_id": "unverified-macos-26-arm64",
+      "toolchain_id": "appleclang-21.0.0.21000101+sdk26.5+mt14.0",
       "variants": ["relwithdebinfo"]
     },
     "ubuntu-24.04-gcc": {
@@ -457,7 +457,7 @@
       },
       "toolchain_file": null,
       "toolchain_files": [],
-      "toolchain_id": "unverified-ubuntu-24.04-gcc",
+      "toolchain_id": "gnu-13.3.0",
       "variants": ["relwithdebinfo"]
     },
     "ubuntu-26.04-clang": {
@@ -492,7 +492,7 @@
       },
       "toolchain_file": null,
       "toolchain_files": [],
-      "toolchain_id": "unverified-ubuntu-26.04-clang",
+      "toolchain_id": "clang-21.1.8",
       "variants": ["relwithdebinfo"]
     },
     "ubuntu-26.04-gcc": {
@@ -527,7 +527,7 @@
       },
       "toolchain_file": null,
       "toolchain_files": [],
-      "toolchain_id": "unverified-ubuntu-26.04-gcc",
+      "toolchain_id": "gnu-15.2.0",
       "variant_sources": {
         "relwithdebinfo-tsan": {
           "ICU_SOURCE": "BUILD",
@@ -568,7 +568,7 @@
       },
       "toolchain_file": "toolchains/WindowsMinGWWinLibs.cmake",
       "toolchain_files": ["toolchains/GccDistribution.cmake", "toolchains/GccLibstdcxxAtomicWord.cmake", "toolchains/GccThreadModel.cmake", "toolchains/WindowsMinGWWinLibs.cmake", "toolchains/common.cmake"],
-      "toolchain_id": "unverified-windows-2022-mingw",
+      "toolchain_id": "gnu-16.2.0+mingw-winlibs",
       "variants": ["relwithdebinfo"]
     }
   },
