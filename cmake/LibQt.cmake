@@ -752,6 +752,13 @@ if (_qt_src STREQUAL "BUILD")
                 -DQT_ALLOW_SYMLINK_IN_PATHS=ON
                 ${_qam_EXTRA_ARGS})
             list(APPEND _qam_cmake_args ${_qt_target_host_path_args})
+            if (CMAKE_HOST_APPLE)
+                # The tools of an addon module (qmltyperegistrar, qsb, ...) are linked against the
+                # qtbase frameworks and run during the build through /bin/sh, which drops
+                # DYLD_LIBRARY_PATH (SIP) and does not use it for frameworks anyway: without an
+                # rpath to the prefix they abort with "Library not loaded: @rpath/QtCore.framework".
+                list(APPEND _qam_cmake_args "-DCMAKE_BUILD_RPATH=${EXTERNAL_INSTALL_PREFIX}/lib")
+            endif ()
             if (CMAKE_CROSSCOMPILING)
                 # The toolchain overrides CMAKE_FIND_ROOT_PATH from the -C initial-cache, so
                 # find_package(Qt6) does not see the target prefix; qt.toolchain.cmake (chainload)
