@@ -757,7 +757,11 @@ if (_qt_src STREQUAL "BUILD")
                 # qtbase frameworks and run during the build through /bin/sh, which drops
                 # DYLD_LIBRARY_PATH (SIP) and does not use it for frameworks anyway: without an
                 # rpath to the prefix they abort with "Library not loaded: @rpath/QtCore.framework".
-                list(APPEND _qam_cmake_args "-DCMAKE_BUILD_RPATH=${EXTERNAL_INSTALL_PREFIX}/lib")
+                # Qt computes the rpath of its own targets (qt_apply_rpaths) from QT_EXTRA_RPATHS
+                # and ignores CMAKE_BUILD_RPATH, so the tools of the build tree use the install
+                # rpath, which then holds the prefix.
+                list(APPEND _qam_cmake_args "-DQT_EXTRA_RPATHS=${EXTERNAL_INSTALL_PREFIX}/lib"
+                     -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON)
             endif ()
             if (CMAKE_CROSSCOMPILING)
                 # The toolchain overrides CMAKE_FIND_ROOT_PATH from the -C initial-cache, so
