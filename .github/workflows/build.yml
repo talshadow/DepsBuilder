@@ -9,6 +9,15 @@ on:
       - main
       - 'pr/**'
   workflow_dispatch:
+    inputs:
+      legs:
+        description: >-
+          Build only these legs: a comma-separated list of platform ids (macos-26-arm64) or
+          leg ids (ubuntu-26.04-gcc/relwithdebinfo-tsan). Empty builds every leg. A partial run
+          does not publish a release.
+        required: false
+        default: ''
+        type: string
   delete:
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -17,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ ((github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository) || github.event.ref_type) && format('cleanup-{0}', github.event.ref || github.head_ref) || github.event.pull_request.number && format('build-pr-{0}', github.event.pull_request.number) || format('build-{0}', github.ref) }}
+  group: ${{ ((github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository) || github.event.ref_type) && format('cleanup-{0}', github.event.ref || github.head_ref) || github.event.pull_request.number && format('build-pr-{0}', github.event.pull_request.number) || github.event.inputs.legs && format('build-{0}-{1}', github.ref, github.event.inputs.legs) || format('build-{0}', github.ref) }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !github.event.ref_type && github.event.action != 'closed' }}
 
 env:
@@ -43,7 +52,8 @@ jobs:
       contents: read
     outputs:
       skip: ${{ steps.plan.outputs.skip }}
-      legs: ${{ steps.plan.outputs.legs || '[]' }}
+      legs: ${{ steps.select.outputs.legs || steps.plan.outputs.legs || '[]' }}
+      partial: ${{ steps.select.outputs.partial }}
       tag: ${{ steps.plan.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,6 +75,22 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: bash scripts/builder-plan.sh plan --repo "$REPO" --commit "$SHA" --ref "$REF" --runners "$RUNNER_TEMP/runners.json" --out "$RUNNER_TEMP"
+      - name: Select legs
+        id: select
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.legs != '' && steps.plan.outputs.skip != 'true' }}
+        env:
+          WANTED: ${{ inputs.legs }}
+          ALL_LEGS: ${{ steps.plan.outputs.legs }}
+        run: |
+          picked="$(printf '%s' "$ALL_LEGS" | jq -c --arg w "$WANTED" \
+            '($w | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(. != ""))) as $want
+             | [.[] | select(. as $l | $want | any(. == $l.platform or . == $l.leg_id))]')"
+          n="$(printf '%s' "$picked" | jq 'length')"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::no leg of the plan matches '$WANTED'; known legs: $(printf '%s' "$ALL_LEGS" | jq -r '[.[].leg_id] | join(", ")')"
+            exit 1
+          fi
+          printf 'legs=%s\npartial=true\n' "$picked" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ github.event_name != 'pull_request' }}
         with:
@@ -261,7 +287,7 @@ jobs:
 
   publish:
     needs: [plan, carry, pass-1, pass-2]
-    if: ${{ !cancelled() && needs.carry.result == 'success' && needs.pass-2.result == 'success' }}
+    if: ${{ !cancelled() && needs.carry.result == 'success' && needs.pass-2.result == 'success' && needs.plan.outputs.partial != 'true' }}
     runs-on: ubuntu-26.04
     permissions:
       contents: write

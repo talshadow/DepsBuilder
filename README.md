@@ -170,7 +170,10 @@ the nodes in units (adjacent nodes of one recipe) and packages each node separat
 ### Workflow
 
 Triggers: `push` to `main` and `pr/**`, `workflow_dispatch`, `delete` and `pull_request`
-(`opened`, `synchronize`, `reopened`, `closed`). Jobs:
+(`opened`, `synchronize`, `reopened`, `closed`). A manual `workflow_dispatch` takes the optional input
+`legs`: a comma-separated list of platform ids or leg ids (`macos-26-arm64`,
+`ubuntu-26.04-gcc/relwithdebinfo-tsan`) that limits the run to those legs. A partial run builds and
+uploads into the draft but does not publish a release. Jobs:
 
 - `plan`: graph gates, pin checks, legs, expected nodes and the carry sources; writes `plan.json`
   (an Actions artifact, the only data besides the draft that travels between jobs). A pull request
