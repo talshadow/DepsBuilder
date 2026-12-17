@@ -166,7 +166,9 @@ jobs:
             libxcb1-dev libxcb-cursor-dev libxcb-glx0-dev libxcb-keysyms1-dev libxcb-image0-dev
             libxcb-shm0-dev libxcb-icccm4-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-shape0-dev
             libxcb-randr0-dev libxcb-render-util0-dev libxcb-util-dev libxcb-xinerama0-dev
-            libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libgl1-mesa-dev"
+            libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libgl1-mesa-dev
+            libavahi-client-dev libasound2-dev libjack-jackd2-dev libpipewire-0.3-dev
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev"
           if [ "$PLATFORM" != ubuntu-24.04-gcc ]; then
             pkgs="$pkgs libicu-dev qt6-base-dev qt6-base-private-dev qt6-declarative-dev
               qt6-declarative-private-dev qt6-tools-dev qt6-declarative-dev-tools qt6-tools-dev-tools

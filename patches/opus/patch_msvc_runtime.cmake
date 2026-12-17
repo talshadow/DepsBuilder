@@ -56,5 +56,11 @@ if (_pos EQUAL -1)
 endif ()
 
 string(REPLACE "${_old_block}" "${_marker}" _content "${_content}")
-file(WRITE "${OPUS_CMAKELISTS}" "${_content}")
+# ExternalProject runs the patch command in both the patch and the patch_disconnected step, and
+# ninja may run them at the same time: a direct file(WRITE) lets one truncate the file the other
+# is writing. Both write identical content, so a rename of a private temporary file is safe.
+string(RANDOM LENGTH 12 _suffix)
+set(_tmp "${OPUS_CMAKELISTS}.${_suffix}.tmp")
+file(WRITE "${_tmp}" "${_content}")
+file(RENAME "${_tmp}" "${OPUS_CMAKELISTS}")
 message(STATUS "patch_msvc_runtime: removed opus's self-override of CMAKE_MSVC_RUNTIME_LIBRARY")

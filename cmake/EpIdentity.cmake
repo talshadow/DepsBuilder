@@ -423,7 +423,7 @@ endfunction ()
 #
 # Pure function: whether a cached <Pkg>_DIR would link a non-instrumented package next to the
 # sanitizer prefix. <mode> is the resolved <LIB>_SOURCE. The check applies only for sanitizer
-# tsan|asan, a non-empty <dir_value>, and an effective BUILD mode (BUILD, or AUTO of a library
+# tsan|asan, a non-empty <dir_value> that is not <Pkg>_DIR-NOTFOUND, and an effective BUILD mode (BUILD, or AUTO of a library
 # without a system fallback); SYSTEM, OFF and AUTO with a system fallback legitimately use a system
 # package. The error names the sanitizer, the variable, its value and the way out. Empty output - the
 # value is allowed (inside one of <allowed_prefixes>, a list).
@@ -433,7 +433,10 @@ function (ep_sanitizer_cache_dir_error out_error sanitizer lib mode dir_var dir_
     set(${out_error}
         ""
         PARENT_SCOPE)
-    if (NOT "${sanitizer}" MATCHES "^(tsan|asan)$" OR "${dir_value}" STREQUAL "")
+    # A failed find_package leaves <Pkg>_DIR=<Pkg>_DIR-NOTFOUND in the cache: nothing is linked.
+    if (NOT "${sanitizer}" MATCHES "^(tsan|asan)$"
+        OR "${dir_value}" STREQUAL ""
+        OR "${dir_value}" MATCHES "-NOTFOUND$")
         return()
     endif ()
     ep_source_auto_has_system_fallback(_has_fallback "${lib}")
