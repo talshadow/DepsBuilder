@@ -492,7 +492,7 @@
       },
       "toolchain_file": null,
       "toolchain_files": [],
-      "toolchain_id": "clang-21.1.8",
+      "toolchain_id": "clang-23.1.8",
       "variants": ["relwithdebinfo"]
     },
     "ubuntu-26.04-gcc": {
