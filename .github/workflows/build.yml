@@ -219,7 +219,8 @@ jobs:
           sudo update-alternatives --install /usr/bin/clang++ clang++ "/usr/bin/clang++-$LLVM_MAJOR" 100
           sudo update-alternatives --install /usr/bin/llvm-ar llvm-ar "/usr/bin/llvm-ar-$LLVM_MAJOR" 100
           sudo update-alternatives --install /usr/bin/llvm-ranlib llvm-ranlib "/usr/bin/llvm-ranlib-$LLVM_MAJOR" 100
-          printf 'CC=clang\nCXX=clang++\n' >> "$GITHUB_ENV"
+          # The runner image ships its own clang with a higher alternatives priority, so name the version.
+          printf 'CC=clang-%s\nCXX=clang++-%s\n' "$LLVM_MAJOR" "$LLVM_MAJOR" >> "$GITHUB_ENV"
       - name: Set up toolchain (macOS)
         if: ${{ steps.pre.outputs.complete != 'true' && runner.os == 'macOS' }}
         run: |
