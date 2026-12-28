@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ubuntu-26.04-clang",
   "toolchain_file": null,
-  "toolchain_id": "clang-23.1.8",
+  "toolchain_id": "clang-23.1.9",
   "cross": false,
   "ep_lto": true,
   "build_type": "RelWithDebInfo",
@@ -35,5 +35,5 @@
     "VORBIS_SOURCE": "BUILD",
     "ZLIB_SOURCE": "BUILD"
   },
-  "_note": "toolchain_id was copied from the strict-configure message of the local /ci (act) run with the docker/ci image (clang-23) on 2026-12-18."
+  "_note": "toolchain_id clang-23.1.9 matches the clang package installed by run 52342092498 on 2026-12-28."
 }
