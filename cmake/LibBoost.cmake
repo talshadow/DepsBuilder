@@ -220,8 +220,8 @@ endmacro ()
 # SYSTEM
 # ---------------------------------------------------------------------------
 if (_boost_src STREQUAL "SYSTEM")
-    # CMake 3.30 deprecated FindBoost (CMP0167) — Config mode first. Use BOOST_SYSTEM_MIN_VERSION
-    # (1.83.0) so Ubuntu 24.04's distro package is accepted.
+    # CMake 3.30 deprecated FindBoost (CMP0167) — Config mode first. The version floor is
+    # BOOST_SYSTEM_MIN_VERSION (Versions.cmake).
     find_package(
         Boost ${BOOST_SYSTEM_MIN_VERSION}
         COMPONENTS json url container CONFIG

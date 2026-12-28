@@ -47,6 +47,11 @@ message(STATUS "[TagLib] Building from source (${TAGLIB_VERSION})")
 ep_thirdparty_cmake_args(_taglib_cmake_args -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF
                           -DBUILD_BINDINGS=OFF)
 
+# zlib_ep exists only when zlib is not marker-ready. taglib_ep configures after zlib_ep is
+# installed: configured earlier, FindZLIB caches the non-PIC libz.a, which breaks the libtag.so link
+# under LTO.
+_ep_collect_deps(_taglib_deps FOR taglib zlib_ep)
+
 # Install lock.
 ep_lock_command(_taglib_lock_cmd "${EXTERNAL_INSTALL_PREFIX}/.superbuild.lock" taglib_ep)
 ep_mark_ready_command(_taglib_ready_cmd taglib ${_taglib_pinned_version})
@@ -59,6 +64,7 @@ ExternalProject_Add(
     UPDATE_DISCONNECTED ON
     UPDATE_COMMAND ""
     SOURCE_DIR "${EP_SOURCES_DIR}/taglib"
+    DEPENDS ${_taglib_deps}
     CMAKE_ARGS ${_taglib_cmake_args}
     INSTALL_COMMAND ${_taglib_lock_cmd} ${CMAKE_COMMAND} --install <BINARY_DIR> ${_taglib_ready_cmd}
     BUILD_BYPRODUCTS "${_taglib_lib}"

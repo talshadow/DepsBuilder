@@ -10,8 +10,9 @@ set(_VERSIONS_CHECKED_DATE "2026-08-30")
 # ── Boost ────────────────────────────────────────────────────────────────────── Built via b2
 # (bjam) — archives.boost.io tarball, no CMake superbuild needed.
 set(BOOST_VERSION "1.92.0")
-# Minimum accepted for SYSTEM mode; Ubuntu 24.04 ships 1.83.0 which is sufficient.
-set(BOOST_SYSTEM_MIN_VERSION "1.83.0")
+# Minimum accepted for SYSTEM mode: boost/asio/cancel_after.hpp appeared in 1.86. AUTO and BUILD
+# never use the system package and build BOOST_VERSION.
+set(BOOST_SYSTEM_MIN_VERSION "1.86.0")
 string(REPLACE "." "_" _boost_ver_underscored "${BOOST_VERSION}")
 set(BOOST_URL
     "https://archives.boost.io/release/${BOOST_VERSION}/source/boost_${_boost_ver_underscored}.tar.gz"
@@ -176,7 +177,7 @@ set(CLANG_BUILD_ANALYZER_SHA256 "ce35d99f924250bd0e963584918bce9d1f90318ef9ab19b
 # stable release. BUILD artifact: source ~800 MB, build ~30-40 GB, install ~3-5 GB. CI BUILD-jobs
 # require a runner with ≥ 50 GB free disk space.
 set(QT_VERSION "6.12.0")
-set(QT_MIN_VERSION "6.5")
+set(QT_MIN_VERSION "6.8")
 # SHA256 of the per-module submodule tarballs
 # (download.qt.io/.../submodules/<module>-everywhere-src- <QT_VERSION>.tar.xz), taken from the
 # published .sha256 files and confirmed with `cmake -E sha256sum`.

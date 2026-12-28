@@ -346,7 +346,9 @@
       "target": "sqlite_ep"
     },
     "taglib": {
-      "deps": [],
+      "deps": [
+        {"to": "zlib"}
+      ],
       "files": ["cmake/LibTagLib.cmake"],
       "pins": ["TAGLIB_GIT_COMMIT", "TAGLIB_GIT_TAG", "TAGLIB_VERSION"],
       "private": false,

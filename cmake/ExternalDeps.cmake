@@ -17,19 +17,19 @@ message(STATUS "[Versions] OpenSSL=${OPENSSL_VERSION} ICU=${ICU_VERSION} Qt=${QT
 include("${CMAKE_CURRENT_LIST_DIR}/Common.cmake")
 
 # Lib*.cmake files — included in dependency order. Dependencies: FFmpeg→{OpenSSL,LAME,Opus},
-# Vorbis→Ogg, Chromaprint→(kissfft bundled), ICU→(native build for cross), Qt→{OpenSSL,ICU,zlib}
-# (conditional), Qt-addons→qtbase
+# TagLib→zlib, Vorbis→Ogg, Chromaprint→(kissfft bundled), ICU→(native build for cross),
+# Qt→{OpenSSL,ICU,zlib} (conditional), Qt-addons→qtbase
 include("${CMAKE_CURRENT_LIST_DIR}/LibBoost.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibSpdlog.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibFmt.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibSQLite.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibOpenSSL.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/LibZlib.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibTagLib.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibOgg.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibVorbis.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibOpus.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibLame.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/LibZlib.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibProtobuf.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibFFmpeg.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LibMiniaudio.cmake")
@@ -60,12 +60,12 @@ set(_ed_include_order
     fmt
     sqlite
     openssl
+    zlib
     taglib
     ogg
     vorbis
     opus
     lame
-    zlib
     protobuf
     ffmpeg
     miniaudio
