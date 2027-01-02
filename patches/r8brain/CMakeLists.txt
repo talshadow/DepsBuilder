@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(
     r8brain
-    VERSION 7.1
+    VERSION 7.7
     LANGUAGES C CXX)
 
 # r8brain v7.x is header-only for the default Ooura FFT. Enable PFFFT_DOUBLE: double-precision SIMD

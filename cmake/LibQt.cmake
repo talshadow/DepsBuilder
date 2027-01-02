@@ -978,20 +978,25 @@ if (_qt_src STREQUAL "BUILD")
             unset(_qttools_cxx_base)
             unset(_qttools_cxx_flags)
         endif ()
-        # The project uses only the deployment tools of Qt Tools (windeployqt/macdeployqt); the GUI
-        # tools (Designer, Assistant, Linguist, pixeltool) and the font/keymap generators are not
-        # used anywhere, and Designer is the heaviest part of the module.
+        # From Qt Tools the project needs only LinguistTools (lrelease/lupdate, required by
+        # find_package and the readiness check); windeployqt/macdeployqt come from qtbase. The GUI
+        # tools (Designer, Assistant, pixeltool) and the font/keymap generators are not used, and
+        # Designer is the heaviest part of the module. FEATURE_linguist also builds the Qt Linguist
+        # application (Widgets and Quick are present): it has no separate switch.
+        # qtdeclarative comes first: without Qt6 QmlPrivate lupdate is built unable to read .qml.
         list(
             APPEND
             _qttools_extra_args
             -DFEATURE_designer=OFF
             -DFEATURE_assistant=OFF
-            -DFEATURE_linguist=OFF
+            -DFEATURE_linguist=ON
             -DFEATURE_pixeltool=OFF
             -DFEATURE_distancefieldgenerator=OFF
             -DFEATURE_kmap2qmap=OFF)
         _qt_addon_module_ep(
             qttools
+            DEPENDS
+            qtdeclarative_ep
             EXTRA_ARGS
             ${_qttools_extra_args}
             PATCH_COMMAND

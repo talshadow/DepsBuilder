@@ -7,10 +7,9 @@
 # machine, so configure:6842 `check_pkg_config zlib zlib "zlib.h" zlibVersion` always fails softly
 # (unlike require_pkg_config, which does a hard die; here the OR fallback is already written
 # upstream). The fallback `check_lib zlib zlib.h zlibVersion -lz` (configure:6843) looks for a
-# library named `-lz` (Unix convention, `libz.a`/`libz.so`), while our zlib_ep (LibZlib.cmake)
-# installs `libzlib.dll.a` on MinGW (the upstream zlib CMakeLists.txt deliberately does NOT rename
-# the target to "z" on Windows, unlike the Unix build), so `-lz` is not resolved by the linker and
-# detection ends with "zlib requested but not found" despite a really installed and working library.
+# library named `-lz` (Unix convention, `libz.a`/`libz.so`). zlib 1.4 (LibZlib.cmake) names its
+# library "z" (MSVC: "libz"), and LibZlib.cmake also provides a `zlib` copy of the import library
+# on Windows targets, so the patched `-lzlib` resolves there.
 #
 # The fix is targeted: replace `-lz` with `-lzlib` in the fallback `check_lib` call; the pkg-config
 # call itself stays (harmless, fails softly and does not interfere), and no new configure flag is
@@ -56,5 +55,5 @@ string(REPLACE "${_needle}" "${_patched}" _content "${_content}")
 file(WRITE "${_configure}" "${_content}")
 message(
     STATUS
-        "patch_zlib_lib_name: zlib detection fallback switched to -lzlib (matches our EP output name)"
+        "patch_zlib_lib_name: zlib detection fallback switched to -lzlib (matches our EP alias name)"
 )

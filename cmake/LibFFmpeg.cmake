@@ -192,7 +192,9 @@ endif ()
 
 # ── download args ─────────────────────────────────────────────────────────────
 
-set(_ff_download_args URL "${FFMPEG_URL}" DOWNLOAD_EXTRACT_TIMESTAMP ON)
+# Extraction time, not the archive dates: after a version change make compares them with the objects
+# left in <BINARY_DIR> and would otherwise keep the old ones.
+set(_ff_download_args URL "${FFMPEG_URL}" DOWNLOAD_EXTRACT_TIMESTAMP OFF)
 ep_source_hash_args(_hash_args ffmpeg FFMPEG_SHA256)
 list(APPEND _ff_download_args ${_hash_args})
 
@@ -308,8 +310,8 @@ set(_ff_patch_cmd ${_ff_src_lock_cmd} ${CMAKE_COMMAND} -DFFMPEG_SRC_DIR=<SOURCE_
 
 # zlib patch (same "no pkg-config on this machine" class as libopus above): configure's
 # check_pkg_config fallback for zlib fails softly (unlike require_pkg_config, so there is no
-# separate die here), but the next fallback check_lib call looks for `-lz` (Unix convention), while
-# our zlib_ep (LibZlib.cmake) installs `libzlib.dll.a` on MinGW; details and the exact line are in
+# separate die here); the next fallback check_lib call looks for `-lz`, which the patch rewrites to
+# `-lzlib` (the alias LibZlib.cmake creates on Windows targets); details and the exact line are in
 # the patch itself. Unconditional on all platforms for the same reason as the libopus patch above
 # (shared EP_SOURCES_DIR).
 ep_lock_command(_ff_zlib_lock_cmd "${EP_SOURCES_DIR}/.sources.lock" ffmpeg_ep-patch-zlib)

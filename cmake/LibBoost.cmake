@@ -15,6 +15,17 @@ if (_boost_src STREQUAL "OFF")
     return()
 endif ()
 
+# The compiled library Boost.JSON depends on: Boost.Container before 1.93; since 1.93 Container is
+# header-only and Boost.JSON needs Boost.Charconv instead. SYSTEM mode does not use this: its
+# version is whatever is installed.
+if (BOOST_VERSION VERSION_LESS 1.93.0)
+    set(_boost_json_dep container)
+    set(_boost_json_dep_dyn_link BOOST_CONTAINER_DYN_LINK)
+else ()
+    set(_boost_json_dep charconv)
+    set(_boost_json_dep_dyn_link BOOST_CHARCONV_DYN_LINK)
+endif ()
+
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
@@ -22,30 +33,30 @@ set(_boost_inc "${EXTERNAL_INSTALL_PREFIX}/include")
 if (_EP_PLATFORM_MACOS)
     set(_boost_lib_json "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_json.dylib")
     set(_boost_lib_url "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_url.dylib")
-    set(_boost_lib_container "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_container.dylib")
+    set(_boost_lib_json_dep "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_${_boost_json_dep}.dylib")
 elseif (_EP_ABI_FAMILY STREQUAL "MSVC")
     # --layout=system (set below) drops both the "lib" prefix and the toolset/version decoration
     # MSVC's default --layout=versioned would add - verified: b2 install produces
     # boost_json.lib/.dll directly in lib/ (no separate bin/ for the DLL either).
     set(_boost_lib_json "${EXTERNAL_INSTALL_PREFIX}/lib/boost_json.lib")
     set(_boost_lib_url "${EXTERNAL_INSTALL_PREFIX}/lib/boost_url.lib")
-    set(_boost_lib_container "${EXTERNAL_INSTALL_PREFIX}/lib/boost_container.lib")
+    set(_boost_lib_json_dep "${EXTERNAL_INSTALL_PREFIX}/lib/boost_${_boost_json_dep}.lib")
 elseif (_EP_PLATFORM_WINDOWS AND _EP_WINDOWS_NATIVE)
     # Native Windows (WinLibs MCF GCC, not cross): link=shared (in the BUILD block below) +
     # --layout=system (next to it, toolset=gcc branch) give an import-library .dll.a with a flat (no
     # versioned tag) name - unlike the static .a of the cross-compile below.
     set(_boost_lib_json "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_json.dll.a")
     set(_boost_lib_url "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_url.dll.a")
-    set(_boost_lib_container "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_container.dll.a")
+    set(_boost_lib_json_dep "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_${_boost_json_dep}.dll.a")
 elseif (_EP_PLATFORM_WINDOWS)
     # Static linking for Windows cross-compile: avoids .dll.a / IMPORTED_IMPLIB complexity
     set(_boost_lib_json "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_json.a")
     set(_boost_lib_url "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_url.a")
-    set(_boost_lib_container "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_container.a")
+    set(_boost_lib_json_dep "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_${_boost_json_dep}.a")
 else ()
     set(_boost_lib_json "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_json.so")
     set(_boost_lib_url "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_url.so")
-    set(_boost_lib_container "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_container.so")
+    set(_boost_lib_json_dep "${EXTERNAL_INSTALL_PREFIX}/lib/libboost_${_boost_json_dep}.so")
 endif ()
 
 # _EP_WINDOWS_NATIVE MinGW builds always pass toolset=gcc to b2 (see below — llvm-mingw's clang is
@@ -82,7 +93,8 @@ macro (_boost_ensure_interface_targets)
 endmacro ()
 
 # ---------------------------------------------------------------------------
-# Helper: create Boost::container/json/url IMPORTED targets for Windows. MSVC (--layout=system) is a
+# Helper: create the IMPORTED targets Boost::<json dependency>, Boost::json, Boost::url (every
+# platform except SYSTEM/find_package). MSVC (--layout=system) is a
 # genuine SHARED library with a separate .dll - needs IMPORTED_IMPLIB. The generic Windows branch
 # (MinGW-WinLibs decorated .dll.a, or the static cross-compile build) keeps its existing
 # single-IMPORTED_LOCATION treatment (correctness for MinGW-WinLibs in practice comes from
@@ -90,15 +102,15 @@ endmacro ()
 # ---------------------------------------------------------------------------
 macro (_boost_make_windows_targets)
     if (_EP_ABI_FAMILY STREQUAL "MSVC")
-        string(REPLACE ".lib" ".dll" _boost_dll_container "${_boost_lib_container}")
+        string(REPLACE ".lib" ".dll" _boost_dll_json_dep "${_boost_lib_json_dep}")
         string(REPLACE ".lib" ".dll" _boost_dll_json "${_boost_lib_json}")
         string(REPLACE ".lib" ".dll" _boost_dll_url "${_boost_lib_url}")
 
-        add_library(Boost::container SHARED IMPORTED GLOBAL)
+        add_library(Boost::${_boost_json_dep} SHARED IMPORTED GLOBAL)
         set_target_properties(
-            Boost::container
-            PROPERTIES IMPORTED_LOCATION "${_boost_dll_container}"
-                       IMPORTED_IMPLIB "${_boost_lib_container}"
+            Boost::${_boost_json_dep}
+            PROPERTIES IMPORTED_LOCATION "${_boost_dll_json_dep}"
+                       IMPORTED_IMPLIB "${_boost_lib_json_dep}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
         add_library(Boost::json SHARED IMPORTED GLOBAL)
@@ -108,7 +120,7 @@ macro (_boost_make_windows_targets)
                        IMPORTED_IMPLIB "${_boost_lib_json}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
-        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::container)
+        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::${_boost_json_dep})
         add_library(Boost::url SHARED IMPORTED GLOBAL)
         set_target_properties(
             Boost::url
@@ -124,23 +136,23 @@ macro (_boost_make_windows_targets)
         # stay empty) - the linker looks for the "bare" symbol name instead of the __imp_ stub from
         # the import library -> undefined symbol. Reproduced when linking the application executable
         # (clang-cl-asan): boost::json::array::empty_/object::empty_/ detail::error_code_category.
-        target_compile_definitions(Boost::container INTERFACE BOOST_CONTAINER_DYN_LINK)
+        target_compile_definitions(Boost::${_boost_json_dep} INTERFACE ${_boost_json_dep_dyn_link})
         target_compile_definitions(Boost::json INTERFACE BOOST_JSON_DYN_LINK)
         target_compile_definitions(Boost::url INTERFACE BOOST_URL_DYN_LINK)
 
-        unset(_boost_dll_container)
+        unset(_boost_dll_json_dep)
         unset(_boost_dll_json)
         unset(_boost_dll_url)
     elseif (_EP_PLATFORM_WINDOWS AND _EP_WINDOWS_NATIVE)
-        string(REPLACE ".dll.a" ".dll" _boost_dll_container "${_boost_lib_container}")
+        string(REPLACE ".dll.a" ".dll" _boost_dll_json_dep "${_boost_lib_json_dep}")
         string(REPLACE ".dll.a" ".dll" _boost_dll_json "${_boost_lib_json}")
         string(REPLACE ".dll.a" ".dll" _boost_dll_url "${_boost_lib_url}")
 
-        add_library(Boost::container SHARED IMPORTED GLOBAL)
+        add_library(Boost::${_boost_json_dep} SHARED IMPORTED GLOBAL)
         set_target_properties(
-            Boost::container
-            PROPERTIES IMPORTED_LOCATION "${_boost_dll_container}"
-                       IMPORTED_IMPLIB "${_boost_lib_container}"
+            Boost::${_boost_json_dep}
+            PROPERTIES IMPORTED_LOCATION "${_boost_dll_json_dep}"
+                       IMPORTED_IMPLIB "${_boost_lib_json_dep}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
         add_library(Boost::json SHARED IMPORTED GLOBAL)
@@ -150,7 +162,7 @@ macro (_boost_make_windows_targets)
                        IMPORTED_IMPLIB "${_boost_lib_json}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
-        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::container)
+        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::${_boost_json_dep})
         add_library(Boost::url SHARED IMPORTED GLOBAL)
         set_target_properties(
             Boost::url
@@ -164,18 +176,18 @@ macro (_boost_make_windows_targets)
         # above - MinGW GCC likewise implements BOOST_SYMBOL_IMPORT via __declspec(dllimport)
         # (boost/config.hpp). Not empirically confirmed for this toolchain - set by analogy,
         # verified by ci-local.ps1 windows.
-        target_compile_definitions(Boost::container INTERFACE BOOST_CONTAINER_DYN_LINK)
+        target_compile_definitions(Boost::${_boost_json_dep} INTERFACE ${_boost_json_dep_dyn_link})
         target_compile_definitions(Boost::json INTERFACE BOOST_JSON_DYN_LINK)
         target_compile_definitions(Boost::url INTERFACE BOOST_URL_DYN_LINK)
 
-        unset(_boost_dll_container)
+        unset(_boost_dll_json_dep)
         unset(_boost_dll_json)
         unset(_boost_dll_url)
     elseif (_EP_PLATFORM_WINDOWS)
-        add_library(Boost::container STATIC IMPORTED GLOBAL)
+        add_library(Boost::${_boost_json_dep} STATIC IMPORTED GLOBAL)
         set_target_properties(
-            Boost::container
-            PROPERTIES IMPORTED_LOCATION "${_boost_lib_container}"
+            Boost::${_boost_json_dep}
+            PROPERTIES IMPORTED_LOCATION "${_boost_lib_json_dep}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
         add_library(Boost::json STATIC IMPORTED GLOBAL)
@@ -184,7 +196,7 @@ macro (_boost_make_windows_targets)
             PROPERTIES IMPORTED_LOCATION "${_boost_lib_json}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
-        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::container)
+        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::${_boost_json_dep})
         add_library(Boost::url STATIC IMPORTED GLOBAL)
         set_target_properties(
             Boost::url
@@ -192,11 +204,15 @@ macro (_boost_make_windows_targets)
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
         target_link_libraries(Boost::url INTERFACE Boost::headers)
+        # Static Boost.Charconv leaves its libquadmath references to the consumer.
+        if (_boost_json_dep STREQUAL "charconv")
+            target_link_libraries(Boost::${_boost_json_dep} INTERFACE quadmath)
+        endif ()
     else ()
-        add_library(Boost::container SHARED IMPORTED GLOBAL)
+        add_library(Boost::${_boost_json_dep} SHARED IMPORTED GLOBAL)
         set_target_properties(
-            Boost::container
-            PROPERTIES IMPORTED_LOCATION "${_boost_lib_container}"
+            Boost::${_boost_json_dep}
+            PROPERTIES IMPORTED_LOCATION "${_boost_lib_json_dep}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
         add_library(Boost::json SHARED IMPORTED GLOBAL)
@@ -205,7 +221,7 @@ macro (_boost_make_windows_targets)
             PROPERTIES IMPORTED_LOCATION "${_boost_lib_json}"
                        INTERFACE_INCLUDE_DIRECTORIES "${_boost_inc}"
                        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_boost_inc}")
-        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::container)
+        target_link_libraries(Boost::json INTERFACE Boost::headers Boost::${_boost_json_dep})
         add_library(Boost::url SHARED IMPORTED GLOBAL)
         set_target_properties(
             Boost::url
@@ -221,10 +237,15 @@ endmacro ()
 # ---------------------------------------------------------------------------
 if (_boost_src STREQUAL "SYSTEM")
     # CMake 3.30 deprecated FindBoost (CMP0167) — Config mode first. The version floor is
-    # BOOST_SYSTEM_MIN_VERSION (Versions.cmake).
-    find_package(
+    # BOOST_SYSTEM_MIN_VERSION (Versions.cmake). container is optional: boost_json's own config
+    # pulls in whatever Boost.JSON of the installed version depends on. The search excludes the EP
+    # prefixes (ep_find_system) and forgets cached Boost paths that point into them.
+    ep_forget_prefix_cache_vars("^[Bb]oost_")
+    ep_find_system(
         Boost ${BOOST_SYSTEM_MIN_VERSION}
-        COMPONENTS json url container CONFIG
+        COMPONENTS json url
+        OPTIONAL_COMPONENTS container
+        CONFIG
         QUIET)
     # Same class of bug as in the AUTO branch below: a bare Boost_FOUND stays TRUE already via the
     # umbrella/headers, even if the requested COMPONENTS json/url are not found (find_package does
@@ -235,9 +256,10 @@ if (_boost_src STREQUAL "SYSTEM")
         (Boost_FOUND
          AND TARGET Boost::json
          AND TARGET Boost::url))
-        find_package(
+        ep_find_system(
             Boost ${BOOST_SYSTEM_MIN_VERSION}
-            COMPONENTS json url container
+            COMPONENTS json url
+            OPTIONAL_COMPONENTS container
             QUIET)
     endif ()
     if (NOT
@@ -313,7 +335,7 @@ if (_boost_prefix_ready)
     endif ()
     if (EXISTS "${_boost_lib_json}"
         AND EXISTS "${_boost_lib_url}"
-        AND EXISTS "${_boost_lib_container}")
+        AND EXISTS "${_boost_lib_json_dep}")
         message(STATUS "[Boost] ${_boost_src}: found artifacts in EP prefix")
         file(MAKE_DIRECTORY "${_boost_inc}")
         # Finding: if the earlier find_package(Boost COMPONENTS json url CONFIG) above found only
@@ -457,7 +479,7 @@ elseif (_EP_WINDOWS_NATIVE)
     set(_boost_extra_b2_args "toolset=gcc" "target-os=windows" "address-model=64" "--layout=system")
 else ()
     set(_boost_bootstrap_cmd <SOURCE_DIR>/bootstrap.sh "--prefix=${EXTERNAL_INSTALL_PREFIX}"
-                             "--with-libraries=json,url,container")
+                             "--with-libraries=json,url,${_boost_json_dep}")
     # Windows MinGW cross-compile: b2 needs a user-config.jam specifying the MinGW toolchain, plus
     # target-os/address-model flags.  Use static linking to avoid import-library (.dll.a) and
     # IMPORTED_IMPLIB complexity.
@@ -502,7 +524,9 @@ else ()
         unset(_boost_mac_ldflags)
     else ()
         set(_boost_link_mode "shared")
-        set(_boost_extra_b2_args "")
+        # b2 libraries carry no RPATH and the RUNPATH of an executable is not transitive, so without
+        # $ORIGIN libboost_json would load its Boost dependency from the system library path.
+        set(_boost_extra_b2_args "linkflags=-Wl,-rpath,'\$ORIGIN'")
     endif ()
 endif ()
 
@@ -514,9 +538,10 @@ endif ()
 # Install lock - `b2 install` performs the install in the BUILD step (INSTALL_COMMAND is empty), so
 # BUILD_COMMAND itself is locked.
 ep_lock_command(_boost_lock_cmd "${EXTERNAL_INSTALL_PREFIX}/.superbuild.lock" boost_ep)
-# Sources lock: the shared Boost source is patched, and its bootstrap outputs (b2,
-# project-config.jam) are deleted, regenerated and consumed by b2 install of every variant, so
-# PATCH and the whole rm -> bootstrap -> b2 install sequence each hold it as one unit.
+# Sources lock: the shared Boost source is patched (PATCH exists only for Boost before 1.93), and
+# its bootstrap outputs (b2, project-config.jam) are deleted, regenerated and consumed by b2 install
+# of every variant, so PATCH and the whole rm -> bootstrap -> b2 install sequence each hold it as
+# one unit.
 ep_lock_command(_boost_src_lock_cmd "${EP_SOURCES_DIR}/.sources.lock" boost_ep-build)
 
 # Readiness marker (replaces the empty INSTALL_COMMAND - the real install already happened in the
@@ -532,6 +557,15 @@ else ()
     set(_boost_b2_exe "b2")
 endif ()
 
+# Since 1.93 upstream renamed the patched macro and excludes clang-cl itself, so the patch would
+# change nothing.
+set(_boost_patch_args "")
+if (BOOST_VERSION VERSION_LESS 1.93.0)
+    set(_boost_patch_args
+        PATCH_COMMAND ${_boost_src_lock_cmd} ${CMAKE_COMMAND} "-DBOOST_SRC_DIR=<SOURCE_DIR>" -P
+        "${DEPS_BUILD_DIR}/patches/boost/patch_json_no_destroy_abi.cmake")
+endif ()
+
 ExternalProject_Add(
     boost_ep
     ${_boost_download_args}
@@ -541,27 +575,29 @@ ExternalProject_Add(
     SOURCE_DIR "${EP_SOURCES_DIR}/boost-${BOOST_VERSION}"
     UPDATE_DISCONNECTED ON
     UPDATE_COMMAND ""
-    PATCH_COMMAND ${_boost_src_lock_cmd} ${CMAKE_COMMAND} "-DBOOST_SRC_DIR=<SOURCE_DIR>" -P
-                  "${DEPS_BUILD_DIR}/patches/boost/patch_json_no_destroy_abi.cmake"
+    ${_boost_patch_args}
     CONFIGURE_COMMAND ""
     # Under .sources.lock as one unit (b2 and project-config.jam are toolset/prefix specific, so
     # another variant must not regenerate them between bootstrap and b2 install): delete the
     # previous variant's b2 and project-config.jam, bootstrap (requires cwd = Boost root), then
     # b2 install under the per-prefix .superbuild.lock.
     # --with-headers is mandatory: header-only modules (asio, beast, ...) are not dependencies of
-    # json/url/container, so without it the install step does not copy them into the prefix (fatal
-    # error: boost/asio/any_io_executor.hpp).
+    # json/url and their compiled dependency, so without it the install step does not copy them into
+    # the prefix (fatal error: boost/asio/any_io_executor.hpp).
+    # -a (rebuild all): b2 compares timestamps, and the release tarball's sources are older than
+    # what an earlier Boost version left in <BINARY_DIR> and in the prefix, so a version change
+    # would keep old object files and old headers.
     BUILD_COMMAND
         ${_boost_src_lock_cmd} ${CMAKE_COMMAND} -E rm -f <SOURCE_DIR>/${_boost_b2_exe}
         <SOURCE_DIR>/project-config.jam
         AND_THEN ${CMAKE_COMMAND} -E chdir <SOURCE_DIR> ${_boost_bootstrap_cmd}
         AND_THEN ${_boost_lock_cmd} ${CMAKE_COMMAND} -E chdir <SOURCE_DIR>
         <SOURCE_DIR>/${_boost_b2_exe}
-        install "--build-dir=<BINARY_DIR>" "--prefix=${EXTERNAL_INSTALL_PREFIX}" "--with-headers"
-        "--with-json" "--with-url" "--with-container" variant=${_boost_variant}
+        install -a "--build-dir=<BINARY_DIR>" "--prefix=${EXTERNAL_INSTALL_PREFIX}" "--with-headers"
+        "--with-json" "--with-url" "--with-${_boost_json_dep}" variant=${_boost_variant}
         link=${_boost_link_mode} threading=multi ${_boost_extra_b2_args} -j${_EP_NPROC}
     INSTALL_COMMAND ${CMAKE_COMMAND} -E true ${_boost_ready_cmd}
-    BUILD_BYPRODUCTS "${_boost_lib_json}" "${_boost_lib_url}" "${_boost_lib_container}"
+    BUILD_BYPRODUCTS "${_boost_lib_json}" "${_boost_lib_url}" "${_boost_lib_json_dep}"
     LOG_DOWNLOAD ON
     LOG_CONFIGURE ON
     LOG_BUILD ON)
@@ -588,7 +624,7 @@ _boost_make_windows_targets()
 
 # Ensure boost_ep actually builds before anything consumes these targets (same sync mechanism as
 # Boost::headers above).
-foreach (_boost_target Boost::container Boost::json Boost::url)
+foreach (_boost_target Boost::${_boost_json_dep} Boost::json Boost::url)
     set_property(
         TARGET ${_boost_target}
         APPEND
@@ -601,7 +637,10 @@ ep_track_cmake_file(boost_ep "${CMAKE_CURRENT_LIST_FILE}")
 unset(_boost_inc)
 unset(_boost_lib_json)
 unset(_boost_lib_url)
-unset(_boost_lib_container)
+unset(_boost_lib_json_dep)
+unset(_boost_json_dep)
+unset(_boost_json_dep_dyn_link)
+unset(_boost_patch_args)
 unset(_boost_variant)
 unset(_boost_bootstrap_cmd)
 unset(_boost_download_args)

@@ -3,7 +3,7 @@
 # Called via ExternalProject_Add INSTALL_COMMAND with -DICU_SRC_DIR=<extracted zip root>
 # -DICU_INSTALL_PREFIX=<EXTERNAL_INSTALL_PREFIX>.
 #
-# The official icu4c-*-Win64-MSVC2022.zip is a prebuilt distribution (include/, lib64/, bin64/) — no
+# The official icu4c-*-Win64-MSVC2026.zip is a prebuilt distribution (include/, lib64/, bin64/) — no
 # build step, just copy into our shared third-party prefix layout (lib/, bin/, matching every other
 # Windows-native EP in this SuperBuild).
 

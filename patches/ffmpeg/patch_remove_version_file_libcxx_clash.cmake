@@ -15,17 +15,18 @@
 # (the tarball release marker); `stat` confirms that `VERSION` and `version` have the SAME inode.
 # Therefore `#include <version>` (the C++20 feature-test-macros header, transitively included from
 # <atomic>/<memory> in vsrc_gfxcapture_winrt.hpp) resolves to FFmpeg's text `VERSION` file
-# ("8.1.3\n") instead of the real libc++ header, and cascades to break <ratio>/<limits>/<chrono>
-# further down the #include chain. On mingw-rd (GCC) the same collision does not occur NOT because
-# GCC is immune, but because the gfxcapture filter is not enabled there (no WinRT headers), so no
-# C++ TU is compiled at all and <version> is included by nobody.
+# (the FFmpeg version string) instead of the real libc++ header, and cascades to break
+# <ratio>/<limits>/<chrono> further down the #include chain. On mingw-rd (GCC) the same collision
+# does not occur NOT because GCC is immune, but because the gfxcapture filter is not enabled there
+# (no WinRT headers), so no C++ TU is compiled at all and <version> is included by nobody.
 #
 # The fix is to delete this file: ffbuild/version.sh (configure-generated) reads VERSION only for
 # `version=`, and has its own fallback `test "$version" || version=$revision`, while `$revision`
-# itself falls back to `cat RELEASE` (the same "8.1.3\n"; RELEASE is a separate inode and does not
-# touch the collision: its name matches no C++ std header). The result is identical with or without
-# VERSION, so it is safe on ALL platforms (a GCC build would never read it in the first place, since
-# no C++ is compiled there), hence the patch is unconditional, like libopus/zlib/libvorbis.
+# itself falls back to `cat RELEASE` (the same FFmpeg version string; RELEASE is a separate inode
+# and does not touch the collision: its name matches no C++ std header). The result is identical
+# with or without VERSION, so it is safe on ALL platforms (a GCC build would never read it in the
+# first place, since no C++ is compiled there), hence the patch is unconditional, like
+# libopus/zlib/libvorbis.
 
 if (NOT DEFINED FFMPEG_SRC_DIR)
     message(FATAL_ERROR "patch_remove_version_file_libcxx_clash.cmake: FFMPEG_SRC_DIR not set")

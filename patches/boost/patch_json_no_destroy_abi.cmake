@@ -1,6 +1,7 @@
 # deps-build/patches/boost/patch_json_no_destroy_abi.cmake
 #
-# Called via ExternalProject PATCH_COMMAND with -DBOOST_SRC_DIR=<path>.
+# Called via ExternalProject PATCH_COMMAND with -DBOOST_SRC_DIR=<path>, only for Boost before 1.93
+# (LibBoost.cmake): 1.93 renamed the macro to BOOST_JSON_ATTRIBUTE_NO_DESTROY and excludes clang-cl.
 #
 # `boost/json/detail/config.hpp` defines `BOOST_JSON_NO_DESTROY` as `[[clang::no_destroy]]` only
 # when the compiler is clang (`__has_cpp_attribute(clang::no_destroy)`); the real MSVC `cl.exe` does

@@ -292,7 +292,8 @@
     },
     "qttools": {
       "deps": [
-        {"to": "qtbase"}
+        {"to": "qtbase"},
+        {"to": "qtdeclarative"}
       ],
       "files": ["cmake/ClangClAsanRuntime.cmake", "cmake/EpQtReadinessCheck.cmake", "cmake/EpQtWindowsSearch.cmake", "cmake/EpWindowsPath.cmake", "cmake/LibQt.cmake", "cmake/tsan-shims/norestart.c", "patches/qt/patch_qlitehtml_missing_cstdlib_include.cmake", "patches/qt/patch_qlitehtml_missing_exceptions_flag.cmake", "patches/qt/patch_qttools_missing_vector_include.cmake", "patches/windows/harden_asan_dynamicbase.cmake"],
       "pins": ["ICU_VERSION", "QT_MIN_VERSION", "QT_QTTOOLS_SHA256", "QT_VERSION"],

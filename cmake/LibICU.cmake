@@ -134,7 +134,7 @@ set(_icu_native_configure_flags --enable-static --disable-shared --disable-sampl
 # break tables) into a static libicudt.a that nothing links against, while the shared icudt DLL that
 # ICU::data (SHARED IMPORTED) actually loads at runtime ships empty -- ucasemap_utf8ToTitle() then
 # fails with U_MISSING_RESOURCE_ERROR. Confirmed empirically: existing mingw-llvm install had a 33MB
-# libicudt.a (real data) next to a ~64KB icudt78.dll (no data).
+# libicudt.a (real data) next to a ~64KB icudt79.dll (no data).
 set(_icu_target_configure_flags
     --disable-static --enable-shared --disable-samples --disable-tests --disable-icuio
     --with-data-packaging=library)
@@ -204,9 +204,9 @@ if (_EP_WINDOWS_NATIVE AND _EP_ABI_FAMILY STREQUAL "MINGW")
     # for ApiSet forwarders (CopyApiSetForwarders.cmake): when running a native (non-MSYS) PE exe,
     # the MSYS/git-bash runtime resolves dependent DLLs ONLY in the .exe's own directory, NOT via
     # PATH. For icupkg.exe this means physical copies are needed in <SOURCE_DIR>/bin (where
-    # icupkg.exe itself lives): the just-built ICU shared libs (icuuc78.dll/icuin78.dll/icutu78.dll
-    # - <SOURCE_DIR>/lib), the bootstrap stub icudt78.dll (~46KB, no real data - icuuc78.dll is
-    # linked against exactly it at this stage, the real icudt78.dll is packed by pkgdata later;
+    # icupkg.exe itself lives): the just-built ICU shared libs (icuuc79.dll/icuin79.dll/icutu79.dll
+    # - <SOURCE_DIR>/lib), the bootstrap stub icudt79.dll (~46KB, no real data - icuuc79.dll is
+    # linked against exactly it at this stage, the real icudt79.dll is packed by pkgdata later;
     # located in <SOURCE_DIR>/stubdata) and the toolchain runtime DLLs
     # (libstdc++-6.dll/libgcc_s_seh-1.dll/libwinpthread-1.dll). Chicken-and-egg problem: ICU's own
     # DLLs appear only DURING the same `make`, and the data step (where icupkg runs) comes LATER
@@ -285,9 +285,9 @@ if (_EP_WINDOWS_NATIVE AND _EP_ABI_FAMILY STREQUAL "MINGW")
         LOG_BUILD ON)
 elseif (_EP_WINDOWS_NATIVE AND _EP_ABI_FAMILY STREQUAL "MSVC")
     # Official prebuilt binary - ICU's own build system has no MSVC path in this SuperBuild (needs
-    # Visual Studio project files we don't generate); verified - icu4c-78.3-Win64-MSVC2022.zip
+    # Visual Studio project files we don't generate); verified - icu4c-79.1-Win64-MSVC2026.zip
     # layout is include/ + lib64/ (icuuc.lib/icuin.lib/icudt.lib, matching the short-name stems
-    # already used above) + bin64/ (icuuc78.dll etc.).
+    # already used above) + bin64/ (icuuc79.dll etc.).
     set(_icu_msvc_download_args URL "${ICU_WIN64_MSVC_URL}" DOWNLOAD_EXTRACT_TIMESTAMP ON)
     ep_source_hash_args(_hash_args icu_msvc ICU_WIN64_MSVC_SHA256)
     list(APPEND _icu_msvc_download_args ${_hash_args})

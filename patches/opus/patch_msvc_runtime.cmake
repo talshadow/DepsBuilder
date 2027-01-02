@@ -2,7 +2,7 @@
 #
 # Called via ExternalProject PATCH_COMMAND with -DOPUS_CMAKELISTS=<SOURCE_DIR>/CMakeLists.txt.
 #
-# opus's own CMakeLists.txt (v1.5.2, ~line 274) unconditionally does `if(MSVC) ...
+# opus's own CMakeLists.txt (v1.6.1, ~line 282) unconditionally does `if(MSVC) ...
 # set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL") ... endif()` AFTER our
 # toolchain file (WindowsClangCl.cmake/WindowsMSVC.cmake) already forced
 # CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL. Unlike libogg/libvorbis/chromaprint (fixed via

@@ -79,7 +79,8 @@ ep_source_hash_args(_sqlite_hash_args sqlite SQLITE_SHA256)
 
 ExternalProject_Add(
     sqlite_ep
-    URL "${SQLITE_URL}" ${_sqlite_hash_args} DOWNLOAD_EXTRACT_TIMESTAMP ON
+    # Extraction time: after a version change the installed headers are newer than their consumers.
+    URL "${SQLITE_URL}" ${_sqlite_hash_args} DOWNLOAD_EXTRACT_TIMESTAMP OFF
     SOURCE_DIR "${EP_SOURCES_DIR}/sqlite"
     UPDATE_COMMAND ""
     PATCH_COMMAND ${_sqlite_src_lock_cmd} ${CMAKE_COMMAND} -E copy
